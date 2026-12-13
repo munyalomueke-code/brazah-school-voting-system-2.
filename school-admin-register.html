@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Admin Registration | BRAZAH</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#07172f;
+ color:white;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.container{
+ width:100%;
+ max-width:440px;
+ background:#102747;
+ padding:28px;
+ border-radius:15px;
+ border:1px solid #c99b35;
+}
+h2{text-align:center;color:#e5b94f}
+.brand{text-align:center;color:#e5b94f;font-weight:bold}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #60748c;border-radius:7px;
+ background:#f5f7fa;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ background:#d6a638;color:#07172f;
+ border:0;border-radius:7px;font-weight:bold;
+ font-size:16px;cursor:pointer;
+}
+#message{text-align:center;margin-top:15px;line-height:1.5}
+small{color:#cbd5e1}
+a{color:#f0c65c}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="brand">♛ BRAZAH BRANDING</div>
+ <h2>School Admin Registration</h2>
+ <p style="text-align:center">BRAZAH SCHOOL VOTING SYSTEM 2</p>
+
+ <form id="registerForm">
+  <input id="schoolCode" placeholder="School Registration Code" required>
+  <input id="adminName" placeholder="Full Name" required>
+  <input id="email" type="email" placeholder="Email Address" required>
+  <input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+  <button type="submit" id="submitBtn">SUBMIT REGISTRATION</button>
+ </form>
+
+ <div id="message"></div>
+ <p style="text-align:center"><small>Be Bold. Be You.</small></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+ getAuth,
+ createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+ getFirestore,
+ collection,
+ query,
+ where,
+ getDocs,
+ doc,
+ setDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+ authDomain: "brazah-school-voting-system-2.firebaseapp.com",
+ projectId: "brazah-school-voting-system-2",
+ storageBucket: "brazah-school-voting-system-2.firebasestorage.app",
+ messagingSenderId: "463323547257",
+ appId: "1:463323547257:web:1be3f5755a649dc173b6a8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async (e)=>{
+ e.preventDefault();
+ submitBtn.disabled = true;
+ message.textContent = "Processing registration...";
+
+ const schoolCode = document.getElementById("schoolCode").value.trim().toUpperCase();
+ const name = document.getElementById("adminName").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try {
+  const schoolQuery = query(
+   collection(db,"Schools"),
+   where("code","==",schoolCode),
+   where("status","==","active")
+  );
+
+  const schoolResult = await getDocs(schoolQuery);
+
+  if(schoolResult.empty){
+   throw new Error("School code is invalid or the school is not active.");
+  }
+
+  const schoolDoc = schoolResult.docs[0];
+
+  const credential = await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  const uid = credential.user.uid;
+
+  await setDoc(doc(db,"SchoolAdminApplications",uid),{
+   name:name,
+   email:email,
+   schoolId:schoolDoc.id,
+   schoolName:schoolDoc.data().name,
+   role:"schoolAdmin",
+   status:"pending",
+   createdAt:serverTimestamp()
+  });
+
+  message.style.color="#f0c65c";
+  message.textContent="Registration submitted. Wait for Super Admin approval.";
+  form.reset();
+
+ } catch(error){
+  message.style.color="#ffaaaa";
+  message.textContent=error.message;
+ } finally {
+  submitBtn.disabled = false;
+ }
+});
+</script>
+</body>
+</html>
