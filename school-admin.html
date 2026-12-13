@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Admin Dashboard | BRAZAH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17233c}
+header{background:#071b3b;color:#fff;padding:22px;text-align:center}
+header h2{color:#e9b949;margin:5px}
+main{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #ccc}
+button{background:#09234b;color:white;border:0;font-weight:bold;cursor:pointer}
+button.gold{background:#d9a52e;color:#111}
+.item{padding:12px;border-bottom:1px solid #ddd}
+.small{color:#68758a;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>♛ BRAZAH</h2>
+<h3>School Admin Dashboard</h3>
+<p>Be Bold. Be You.</p>
+</header>
+
+<main>
+<div class="card" id="loginBox">
+<h3>School Admin Login</h3>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="dashboard" style="display:none">
+<div class="card">
+<h3 id="schoolName">My School</h3>
+<p id="adminName"></p>
+<p id="schoolId"></p>
+<button class="gold" onclick="loadData()">Refresh Dashboard</button>
+<button onclick="logout()">LOG OUT</button>
+</div>
+
+<div class="card">
+<h3>Election Management</h3>
+<input id="electionTitle" placeholder="Election title">
+<input id="electionDate" type="date">
+<button onclick="addElection()">Create Election</button>
+<div id="elections"></div>
+</div>
+
+<div class="card">
+<h3>Dashboard Summary</h3>
+<p id="summary">Loading...</p>
+</div>
+
+<div class="card">
+<h3>Candidates</h3>
+<div id="candidates"></div>
+</div>
+
+<div class="card">
+<h3>Voters</h3>
+<div id="voters"></div>
+</div>
+</div>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+getFirestore,doc,getDoc,collection,getDocs,
+addDoc,serverTimestamp,query,where
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+authDomain:"brazah-school-voting-system-2.firebaseapp.com",
+projectId:"brazah-school-voting-system-2",
+storageBucket:"brazah-school-voting-system-2.firebasestorage.app",
+messagingSenderId:"463323547257",
+appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let currentSchoolId=null;
+
+window.login=async()=>{
+const msg=document.getElementById("loginMsg");
+msg.textContent="Checking login...";
+try{
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value.trim(),
+document.getElementById("password").value
+);
+}catch(e){
+msg.textContent="Login failed: "+e.message;
+}
+};
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+document.getElementById("loginBox").style.display="block";
+document.getElementById("dashboard").style.display="none";
+return;
+}
+
+try{
+const snap=await getDoc(doc(db,"Users",user.uid));
+
+if(!snap.exists())throw new Error("Admin profile not found. Contact Super Admin.");
+
+const data=snap.data();
+
+if(data.role!=="schoolAdmin"||data.active!==true||!data.schoolId){
+throw new Error("Your account is not an active School Admin.");
+}
+
+currentSchoolId=data.schoolId;
+
+const schoolSnap=await getDoc(doc(db,"Schools",currentSchoolId));
+
+if(!schoolSnap.exists()||schoolSnap.data().status!=="active"){
+throw new Error("Your school is not active. Contact Super Admin.");
+}
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("schoolName").textContent=schoolSnap.data().name||"My School";
+document.getElementById("adminName").textContent="Admin: "+(data.name||user.email);
+document.getElementById("schoolId").textContent="School ID: "+currentSchoolId;
+
+await loadData();
+
+}catch(e){
+document.getElementById("loginMsg").textContent=e.message;
+await signOut(auth);
+}
+});
+
+window.loadData=async()=>{
+if(!currentSchoolId)return;
+
+const specs=[
+["Elections","elections"],
+["Candidates","candidates"],
+["Voters","voters"]
+];
+
+let counts={};
+
+for(const [col,target] of specs){
+const q=query(collection(db,col),where("schoolId","==",currentSchoolId));
+const snap=await getDocs(q);
+counts[col]=snap.size;
+
+document.getElementById(target).innerHTML="";
+
+snap.forEach(d=>{
+const item=document.createElement("div");
+item.className="item";
+const title=d.data().title||d.data().name||d.data().admissionNumber||d.id;
+item.textContent=title;
+document.getElementById(target).appendChild(item);
+});
+}
+
+document.getElementById("summary").textContent=
+" Elections: "+counts.Elections+
+" | Candidates: "+counts.Candidates+
+" | Voters: "+counts.Voters;
+};
+
+window.addElection=async()=>{
+const title=document.getElementById("electionTitle").value.trim();
+const date=document.getElementById("electionDate").value;
+
+if(!title||!date){alert("Enter election title and date.");return;}
+
+try{
+await addDoc(collection(db,"Elections"),{
+title,
+date,
+schoolId:currentSchoolId,
+status:"draft",
+createdAt:serverTimestamp()
+});
+alert("Election created successfully.");
+document.getElementById("electionTitle").value="";
+document.getElementById("electionDate").value="";
+await loadData();
+}catch(e){
+alert("Could not create election: "+e.message);
+}
+};
+
+window.logout=async()=>{await signOut(auth);};
+</script>
+
+<footer style="text-align:center;padding:20px;color:#777">
+♛ BRAZAH BRANDING<br>
+Be Bold. Be You.
+</footer>
+
+</body>
+</html>
