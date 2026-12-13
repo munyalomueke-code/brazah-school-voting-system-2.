@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAZAH SCHOOL VOTING SYSTEM 2</title>
+
+<style>
+:root{
+  --navy:#102744;
+  --navy2:#183b61;
+  --gold:#d4a017;
+  --goldlight:#f5d77a;
+  --white:#ffffff;
+  --bg:#f3f5f9;
+  --text:#25364b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.brand{
+  font-size:21px;
+  font-weight:bold;
+  color:var(--goldlight);
+}
+.brand small{
+  display:block;
+  font-size:11px;
+  color:white;
+  margin-top:5px;
+  letter-spacing:2px;
+}
+header span{font-size:12px;color:#eee}
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:white;
+  padding:65px 20px;
+  text-align:center;
+}
+.hero h1{
+  font-size:clamp(27px,5vw,44px);
+  margin:0 0 15px;
+}
+.hero h1 span{color:var(--goldlight)}
+.hero p{line-height:1.7;color:#e1e8f1}
+.tagline{
+  color:var(--goldlight);
+  font-weight:bold;
+  letter-spacing:2px;
+  margin-top:22px;
+}
+.container{
+  max-width:1050px;
+  margin:35px auto;
+  padding:0 15px;
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:18px;
+}
+.card{
+  background:white;
+  border-radius:12px;
+  padding:24px;
+  box-shadow:0 4px 15px #0000000d;
+  text-align:center;
+}
+.card .symbol{
+  font-size:32px;
+  margin-bottom:12px;
+}
+.card h3{color:var(--navy)}
+.login-area{
+  max-width:430px;
+  margin:40px auto;
+  background:white;
+  padding:28px;
+  border-radius:14px;
+  box-shadow:0 5px 25px #00000012;
+}
+.login-area h2{
+  text-align:center;
+  color:var(--navy);
+}
+input{
+  display:block;
+  width:100%;
+  padding:14px;
+  margin:12px 0;
+  border:1px solid #ccd4df;
+  border-radius:7px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:14px;
+  background:var(--gold);
+  color:var(--navy);
+  border:0;
+  border-radius:7px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:wait}
+.message{
+  margin-top:14px;
+  font-size:14px;
+  text-align:center;
+  line-height:1.5;
+}
+.hidden{display:none!important}
+.dashboard{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 4px 15px #0000000d;
+}
+.dashboard h2{color:var(--navy)}
+.logout{
+  max-width:180px;
+  margin-top:20px;
+  background:var(--navy);
+  color:white;
+}
+footer{
+  text-align:center;
+  background:var(--navy);
+  color:white;
+  padding:25px 10px;
+  line-height:1.8;
+  font-size:13px;
+}
+footer strong{color:var(--goldlight)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    BRAZAH
+    <small>SCHOOL VOTING SYSTEM 2</small>
+  </div>
+  <span>Secure School Elections</span>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>BRAZAH VOTING</span></h1>
+  <p>
+    A modern digital school election management system.
+    Manage candidates, organize elections and publish
+    verified election results.
+  </p>
+  <div class="tagline">BE BOLD. BE YOU.</div>
+</section>
+
+<main class="container">
+
+  <section id="features" class="cards">
+    <div class="card">
+      <div class="symbol">🏫</div>
+      <h3>Multiple Schools</h3>
+      <p>Manage different schools independently.</p>
+    </div>
+
+    <div class="card">
+      <div class="symbol">🗳️</div>
+      <h3>Secure Voting</h3>
+      <p>One verified vote per eligible voter.</p>
+    </div>
+
+    <div class="card">
+      <div class="symbol">📊</div>
+      <h3>Election Results</h3>
+      <p>Publish results after elections close.</p>
+    </div>
+  </section>
+
+  <section class="login-area" id="loginSection">
+    <h2>ADMIN LOGIN</h2>
+    <p style="text-align:center;color:#68778a">
+      Sign in using your authorized account.
+    </p>
+
+    <form id="loginForm">
+      <input
+        type="email"
+        id="email"
+        placeholder="Email Address"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginBtn">LOGIN</button>
+    </form>
+
+    <div class="message" id="loginMessage"></div>
+  </section>
+
+  <section class="dashboard hidden" id="dashboard">
+    <h2 id="welcomeTitle">Welcome</h2>
+    <p id="roleText"></p>
+    <p id="schoolText"></p>
+    <p>
+      Your account has been authenticated.
+      Election management modules will be added in the next steps.
+    </p>
+    <button class="logout" id="logoutBtn">LOG OUT</button>
+  </section>
+
+</main>
+
+<footer>
+  <strong>BRAZAH SCHOOL VOTING SYSTEM 2</strong><br>
+  SMART ELECTIONS. FAIR RESULTS.<br>
+  BRAZAH BRANDING | Be Bold. Be You.
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+  authDomain: "brazah-school-voting-system-2.firebaseapp.com",
+  projectId: "brazah-school-voting-system-2",
+  storageBucket: "brazah-school-voting-system-2.firebasestorage.app",
+  messagingSenderId: "463323547257",
+  appId: "1:463323547257:web:1be3f5755a649dc173b6a8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const loginMessage = document.getElementById("loginMessage");
+
+const loginSection = document.getElementById("loginSection");
+const dashboard = document.getElementById("dashboard");
+const welcomeTitle = document.getElementById("welcomeTitle");
+const roleText = document.getElementById("roleText");
+const schoolText = document.getElementById("schoolText");
+
+function showLogin(){
+  loginSection.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+}
+
+function showDashboard(profile){
+  loginSection.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  welcomeTitle.textContent =
+    "Welcome, " + (profile.name || "BRAZAH User");
+
+  roleText.textContent =
+    "Account role: " + profile.role;
+
+  schoolText.textContent =
+    profile.schoolId
+      ? "School ID: " + profile.schoolId
+      : "School: Main Administration";
+}
+
+loginForm.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "PLEASE WAIT...";
+  loginMessage.textContent = "";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+  }catch(error){
+    loginMessage.textContent =
+      "Login failed: " + error.message;
+    loginMessage.style.color = "red";
+  }finally{
+    loginBtn.disabled = false;
+    loginBtn.textContent = "LOGIN";
+  }
+});
+
+onAuthStateChanged(auth, async(user)=>{
+
+  if(!user){
+    showLogin();
+    return;
+  }
+
+  try{
+    const userRef = doc(db,"Users",user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if(!userSnap.exists()){
+      await signOut(auth);
+      showLogin();
+      loginMessage.textContent =
+        "Account profile not found. Contact Super Admin.";
+      loginMessage.style.color = "red";
+      return;
+    }
+
+    const profile = userSnap.data();
+
+    const allowedRoles = [
+      "superAdmin",
+      "schoolAdmin",
+      "teacher"
+    ];
+
+    if(profile.active !== true ||
+       !allowedRoles.includes(profile.role)){
+      await signOut(auth);
+      showLogin();
+      loginMessage.textContent =
+        "Your account is inactive or unauthorized.";
+      loginMessage.style.color = "red";
+      return;
+    }
+
+    showDashboard(profile);
+
+  }catch(error){
+    await signOut(auth);
+    showLogin();
+    loginMessage.textContent =
+      "Could not load account profile. Contact administrator.";
+    loginMessage.style.color = "red";
+  }
+});
+
+document.getElementById("logoutBtn")
+.addEventListener("click", async()=>{
+  await signOut(auth);
+  showLogin();
+});
+
+</script>
+</body>
+</html>
