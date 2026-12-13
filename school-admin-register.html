@@ -1,70 +1,148 @@
 
-rules_version = '2';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Admin Registration | BRAZAH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071b3b;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:480px;margin:25px auto;background:white;padding:25px;border-radius:15px}
+h2{text-align:center;color:#09234b}
+.brand{text-align:center;color:#c99b32;font-weight:bold}
+p{text-align:center;color:#666}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ccc;border-radius:7px}
+button{width:100%;padding:14px;background:#d5a52e;border:0;border-radius:7px;font-weight:bold;margin-top:12px}
+#message{padding:10px;text-align:center;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="brand">♛ BRAZAH BRANDING</div>
+<h2>School Admin Registration</h2>
+<p>Register your school administrator account.</p>
 
-service cloud.firestore {
-  match /databases/{database}/documents {
+<form id="registerForm">
+<input id="name" placeholder="Full Name" required>
+<input id="phone" type="tel" placeholder="Phone Number" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="schoolCode" placeholder="School Code" required>
+<input id="password" type="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
+<input id="confirmPassword" type="password" placeholder="Confirm Password" minlength="8" required>
+<button type="submit" id="submitBtn">SUBMIT REGISTRATION</button>
+</form>
 
-    function signedIn() {
-      return request.auth != null;
-    }
+<div id="message"></div>
+<p>Be Bold. Be You.</p>
+</div>
 
-    function isSuperAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/Users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.role == "superAdmin"
-        && get(/databases/$(database)/documents/Users/$(request.auth.uid)).data.active == true;
-    }
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
-    match /Users/{uid} {
-      allow get: if signedIn()
-        && (request.auth.uid == uid || isSuperAdmin());
+import {
+getAuth,createUserWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-      allow list: if isSuperAdmin();
+import {
+getFirestore,doc,getDoc,setDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-      allow create: if isSuperAdmin()
-        && request.resource.data.role == "schoolAdmin"
-        && request.resource.data.active == true
-        && request.resource.data.schoolId is string
-        && exists(/databases/$(database)/documents/Schools/$(request.resource.data.schoolId))
-        && get(/databases/$(database)/documents/Schools/$(request.resource.data.schoolId)).data.status == "active";
+const firebaseConfig={
+apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+authDomain:"brazah-school-voting-system-2.firebaseapp.com",
+projectId:"brazah-school-voting-system-2",
+storageBucket:"brazah-school-voting-system-2.firebasestorage.app",
+messagingSenderId:"463323547257",
+appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
+};
 
-      allow update, delete: if false;
-    }
+// Separate Firebase Auth instance
+// This prevents replacing the Super Admin's session.
+const secondaryApp=initializeApp(firebaseConfig,"registrationApp");
+const auth=getAuth(secondaryApp);
+const db=getFirestore(secondaryApp);
 
-    match /Schools/{schoolId} {
-      allow read, create, update, delete: if isSuperAdmin();
-    }
+const form=document.getElementById("registerForm");
+const message=document.getElementById("message");
+const submitBtn=document.getElementById("submitBtn");
 
-    match /PublicSchoolCodes/{code} {
-      allow get: if true;
-      allow list: if false;
-      allow create, update, delete: if isSuperAdmin();
-    }
+form.addEventListener("submit",async(e)=>{
+e.preventDefault();
 
-    match /SchoolAdminApplications/{uid} {
-      allow create: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.role == "schoolAdmin"
-        && request.resource.data.status == "pending"
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name is string
-        && request.resource.data.schoolId is string
-        && request.resource.data.schoolName is string
-        && request.resource.data.createdAt is timestamp
-        && exists(/databases/$(database)/documents/PublicSchoolCodes/$(request.resource.data.schoolId))
-        && get(/databases/$(database)/documents/PublicSchoolCodes/$(request.resource.data.schoolId)).data.active == true;
+const name=document.getElementById("name").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const email=document.getElementById("email").value.trim();
+const code=document.getElementById("schoolCode").value.trim().toUpperCase();
+const password=document.getElementById("password").value;
+const confirm=document.getElementById("confirmPassword").value;
 
-      allow get, list: if isSuperAdmin();
-
-      allow update: if isSuperAdmin()
-        && resource.data.status == "pending"
-        && request.resource.data.status in ["approved", "rejected"];
-
-      allow delete: if false;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
+if(password!==confirm){
+message.textContent="Passwords do not match.";
+return;
 }
+
+if(password.length<8){
+message.textContent="Password must have at least 8 characters.";
+return;
+}
+
+submitBtn.disabled=true;
+message.textContent="Checking school code...";
+
+let user=null;
+
+try{
+const codeSnap=await getDoc(doc(db,"PublicSchoolCodes",code));
+
+if(!codeSnap.exists()){
+throw new Error("Invalid School Code.");
+}
+
+const school=codeSnap.data();
+
+if(school.active!==true){
+throw new Error("This school code is not active. Contact Super Admin.");
+}
+
+if(!school.schoolId||!school.schoolName){
+throw new Error("School code information is incomplete. Contact Super Admin.");
+}
+
+message.textContent="Creating account...";
+
+const credential=await createUserWithEmailAndPassword(auth,email,password);
+user=credential.user;
+
+await setDoc(doc(db,"SchoolAdminApplications",user.uid),{
+name:name,
+phone:phone,
+email:email,
+schoolId:school.schoolId,
+schoolCode:code,
+schoolName:school.schoolName,
+role:"schoolAdmin",
+status:"pending",
+createdAt:serverTimestamp()
+});
+
+message.textContent="Registration submitted successfully! Wait for Super Admin approval.";
+
+form.reset();
+
+}catch(error){
+message.textContent="Registration failed: "+error.message;
+
+if(user){
+message.textContent+=" Your login account may have been created, but the application was not saved. Contact Super Admin before trying again.";
+}
+
+}finally{
+try{await signOut(auth);}catch(e){}
+submitBtn.disabled=false;
+}
+});
+</script>
+</body>
+</html>
