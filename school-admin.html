@@ -8,21 +8,54 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17233c}
-header{background:#071b3b;color:#fff;padding:22px;text-align:center}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f5fa;
+ color:#17233c
+}
+header{
+ background:#071b3b;
+ color:white;
+ padding:22px;
+ text-align:center
+}
 header h2{color:#e9b949;margin:5px}
 main{max-width:950px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 3px 12px #0001}
-input,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:1px solid #ccc;font:inherit}
-textarea{min-height:75px;resize:vertical}
-button{background:#09234b;color:white;border:0;font-weight:bold;cursor:pointer}
+.card{
+ background:white;
+ padding:20px;
+ margin:15px 0;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0001
+}
+input,select,textarea,button{
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border-radius:7px;
+ border:1px solid #ccc;
+ font:inherit
+}
+textarea{min-height:75px}
+button{
+ background:#09234b;
+ color:white;
+ border:0;
+ font-weight:bold;
+ cursor:pointer
+}
 button.gold{background:#d9a52e;color:#111}
-button.danger{background:#a32626;color:white}
 button.edit{background:#176b45;color:white}
-.item{padding:12px;border-bottom:1px solid #ddd}
+button.danger{background:#a32626;color:white}
+.item{
+ padding:12px;
+ border-bottom:1px solid #ddd;
+ overflow-wrap:anywhere
+}
+.item button{width:auto;padding:9px 14px;margin-right:5px}
 .small{color:#68758a;font-size:13px}
-.item button{width:auto;padding:9px 15px;margin-right:6px}
-.status{font-weight:bold;color:#176b45}
+.message{font-size:14px;color:#176b45}
 footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
@@ -37,6 +70,7 @@ footer{text-align:center;padding:20px;color:#777}
 
 <main>
 
+<!-- LOGIN -->
 <div class="card" id="loginBox">
 <h3>School Admin Login</h3>
 <input id="email" type="email" placeholder="Email address">
@@ -47,31 +81,39 @@ footer{text-align:center;padding:20px;color:#777}
 
 <div id="dashboard" style="display:none">
 
+<!-- SCHOOL PROFILE -->
 <div class="card">
 <h3 id="schoolName">My School</h3>
 <p id="adminName"></p>
 <p id="schoolId"></p>
-<button class="gold" onclick="loadData()">Refresh Dashboard</button>
+<button class="gold" onclick="loadData()">REFRESH DASHBOARD</button>
 <button onclick="logout()">LOG OUT</button>
 </div>
 
-<!-- ELECTION MANAGEMENT -->
+<!-- ELECTIONS -->
 <div class="card">
 <h3>Election Management</h3>
+
 <input id="electionTitle" placeholder="Election title">
 <input id="electionDate" type="date">
-<button onclick="addElection()">Create Election</button>
-<div id="elections"></div>
+
+<button onclick="addElection()">CREATE ELECTION</button>
+
+<p id="electionMsg" class="message"></p>
+
+<h4>My Elections</h4>
+<div id="elections">Loading...</div>
 </div>
 
-<!-- POSITIONS MANAGEMENT -->
+<!-- POSITIONS -->
 <div class="card">
 <h3>♛ Manage Positions</h3>
+
 <p class="small">
 Add leadership positions for your school. These positions can be used in all school elections.
 </p>
 
-<input id="positionName" placeholder="Position name e.g. School President">
+<input id="positionName" placeholder="Position name">
 
 <textarea id="positionDescription"
 placeholder="Position description (optional)"></textarea>
@@ -80,35 +122,64 @@ placeholder="Position description (optional)"></textarea>
 ADD POSITION
 </button>
 
-<button id="cancelEditBtn" style="display:none"
+<button id="cancelPositionBtn"
+style="display:none"
 onclick="cancelPositionEdit()">
 CANCEL EDIT
 </button>
 
-<p id="positionMsg"></p>
+<p id="positionMsg" class="message"></p>
 
 <h4>My School Positions</h4>
-<div id="positions">
-Loading positions...
+<div id="positions">Loading...</div>
 </div>
+
+<!-- CANDIDATES -->
+<div class="card">
+<h3>Candidate Management</h3>
+
+<input id="candidateName" placeholder="Candidate full name">
+
+<input id="candidateAdmission"
+placeholder="Admission Number">
+
+<label class="small">Select Position</label>
+<select id="candidatePosition">
+<option value="">Loading positions...</option>
+</select>
+
+<label class="small">Select Election</label>
+<select id="candidateElection">
+<option value="">Loading elections...</option>
+</select>
+
+<button class="gold" id="saveCandidateBtn"
+onclick="saveCandidate()">
+REGISTER CANDIDATE
+</button>
+
+<button id="cancelCandidateBtn"
+style="display:none"
+onclick="cancelCandidateEdit()">
+CANCEL EDIT
+</button>
+
+<p id="candidateMsg" class="message"></p>
+
+<h4>Registered Candidates</h4>
+<div id="candidates">Loading...</div>
+</div>
+
+<!-- VOTERS -->
+<div class="card">
+<h3>Voters</h3>
+<div id="voters">Loading...</div>
 </div>
 
 <!-- SUMMARY -->
 <div class="card">
 <h3>Dashboard Summary</h3>
 <p id="summary">Loading...</p>
-</div>
-
-<!-- CANDIDATES -->
-<div class="card">
-<h3>Candidates</h3>
-<div id="candidates"></div>
-</div>
-
-<!-- VOTERS -->
-<div class="card">
-<h3>Voters</h3>
-<div id="voters"></div>
 </div>
 
 </div>
@@ -160,31 +231,45 @@ const db=getFirestore(app);
 
 let currentSchoolId=null;
 let editingPositionId=null;
+let editingCandidateId=null;
+
+let schoolPositions=[];
+let schoolElections=[];
 
 // LOGIN
 window.login=async()=>{
+
 const msg=document.getElementById("loginMsg");
 msg.textContent="Checking login...";
 
 try{
+
 await signInWithEmailAndPassword(
 auth,
 document.getElementById("email").value.trim(),
 document.getElementById("password").value
 );
+
 }catch(e){
+
 msg.textContent="Login failed: "+e.message;
+
 }
+
 };
 
 // AUTHENTICATION
 onAuthStateChanged(auth,async user=>{
 
 if(!user){
+
 currentSchoolId=null;
+
 document.getElementById("loginBox").style.display="block";
 document.getElementById("dashboard").style.display="none";
+
 return;
+
 }
 
 try{
@@ -202,7 +287,9 @@ data.role!=="schoolAdmin"||
 data.active!==true||
 !data.schoolId
 ){
+
 throw new Error("Your account is not an active School Admin.");
+
 }
 
 currentSchoolId=data.schoolId;
@@ -215,7 +302,9 @@ if(
 !schoolSnap.exists()||
 schoolSnap.data().status!=="active"
 ){
+
 throw new Error("Your school is not active. Contact Super Admin.");
+
 }
 
 document.getElementById("loginBox").style.display="none";
@@ -241,79 +330,90 @@ await signOut(auth);
 
 });
 
-// LOAD DASHBOARD DATA
+// LOAD ALL DASHBOARD DATA
 window.loadData=async()=>{
 
 if(!currentSchoolId)return;
 
 try{
 
-const specs=[
-["Elections","elections"],
-["Candidates","candidates"],
-["Voters","voters"]
-];
+await loadElections();
+await loadPositions();
+await loadCandidates();
+await loadVoters();
 
-let counts={};
+document.getElementById("summary").textContent=
+"Elections: "+schoolElections.length+
+" | Positions: "+schoolPositions.length+
+" | Candidates: "+
+document.getElementById("candidates").dataset.count+
+" | Voters: "+
+document.getElementById("voters").dataset.count;
 
-for(const [col,target] of specs){
+}catch(e){
+
+alert("Could not load dashboard: "+e.message);
+
+}
+
+};
+
+// ELECTIONS
+window.loadElections=async()=>{
+
+const container=document.getElementById("elections");
+container.textContent="Loading elections...";
 
 const q=query(
-collection(db,col),
+collection(db,"Elections"),
 where("schoolId","==",currentSchoolId)
 );
 
 const snap=await getDocs(q);
 
-counts[col]=snap.size;
+schoolElections=[];
 
-const container=document.getElementById(target);
 container.replaceChildren();
 
 snap.forEach(d=>{
 
+const data=d.data();
+
+schoolElections.push({
+id:d.id,
+title:data.title||"Untitled Election",
+date:data.date||""
+});
+
 const item=document.createElement("div");
 item.className="item";
 
-const title=
-d.data().title||
-d.data().name||
-d.data().admissionNumber||
-d.id;
+const title=document.createElement("strong");
+title.textContent=data.title||"Untitled Election";
 
-item.textContent=title;
+const date=document.createElement("p");
+date.className="small";
+date.textContent="Date: "+(data.date||"Not set");
+
+item.appendChild(title);
+item.appendChild(date);
+
 container.appendChild(item);
 
 });
 
+if(snap.empty){
+container.textContent="No elections created yet.";
 }
 
-document.getElementById("summary").textContent=
-" Elections: "+counts.Elections+
-" | Candidates: "+counts.Candidates+
-" | Voters: "+counts.Voters;
-
-await loadPositions();
-
-}catch(e){
-alert("Could not load dashboard: "+e.message);
-}
+populateElectionDropdown();
 
 };
 
-// CREATE ELECTION
 window.addElection=async()=>{
 
-if(!currentSchoolId){
-alert("School account not ready.");
-return;
-}
-
-const title=
-document.getElementById("electionTitle").value.trim();
-
-const date=
-document.getElementById("electionDate").value;
+const title=document.getElementById("electionTitle").value.trim();
+const date=document.getElementById("electionDate").value;
 
 if(!title||!date){
 alert("Enter election title and date.");
@@ -330,37 +430,96 @@ status:"draft",
 createdAt:serverTimestamp()
 });
 
-alert("Election created successfully.");
-
 document.getElementById("electionTitle").value="";
 document.getElementById("electionDate").value="";
 
+document.getElementById("electionMsg").textContent=
+"Election created successfully.";
+
+await loadElections();
 await loadData();
 
 }catch(e){
+
 alert("Could not create election: "+e.message);
+
 }
 
 };
 
-// SAVE POSITION: ADD OR EDIT
-window.savePosition=async()=>{
+// POSITIONS
+window.loadPositions=async()=>{
 
-if(!currentSchoolId){
-alert("School account not ready.");
-return;
+const container=document.getElementById("positions");
+container.textContent="Loading positions...";
+
+const q=query(
+collection(db,"Positions"),
+where("schoolId","==",currentSchoolId)
+);
+
+const snap=await getDocs(q);
+
+schoolPositions=[];
+
+container.replaceChildren();
+
+snap.forEach(d=>{
+
+const data=d.data();
+
+schoolPositions.push({
+id:d.id,
+name:data.name||"Unnamed Position",
+description:data.description||""
+});
+
+const item=document.createElement("div");
+item.className="item";
+
+const title=document.createElement("strong");
+title.textContent=data.name||"Unnamed Position";
+
+const description=document.createElement("p");
+description.className="small";
+description.textContent=data.description||"No description";
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="EDIT";
+edit.onclick=()=>editPosition(d.id,data.name,data.description);
+
+const remove=document.createElement("button");
+remove.className="danger";
+remove.textContent="DELETE";
+remove.onclick=()=>deletePosition(d.id,data.name);
+
+item.appendChild(title);
+item.appendChild(description);
+item.appendChild(edit);
+item.appendChild(remove);
+
+container.appendChild(item);
+
+});
+
+if(snap.empty){
+container.textContent="No positions added yet.";
 }
 
-const name=
-document.getElementById("positionName").value.trim();
+populatePositionDropdown();
+
+};
+
+window.savePosition=async()=>{
+
+const name=document.getElementById("positionName").value.trim();
 
 const description=
 document.getElementById("positionDescription").value.trim();
 
-const msg=document.getElementById("positionMsg");
-
 if(!name){
-msg.textContent="Please enter a position name.";
+alert("Enter position name.");
 return;
 }
 
@@ -377,7 +536,8 @@ updatedAt:serverTimestamp()
 }
 );
 
-msg.textContent="Position updated successfully.";
+document.getElementById("positionMsg").textContent=
+"Position updated successfully.";
 
 }else{
 
@@ -388,124 +548,40 @@ schoolId:currentSchoolId,
 createdAt:serverTimestamp()
 });
 
-msg.textContent="Position added successfully.";
+document.getElementById("positionMsg").textContent=
+"Position added successfully.";
 
 }
 
-document.getElementById("positionName").value="";
-document.getElementById("positionDescription").value="";
-
-editingPositionId=null;
-
-document.getElementById("savePositionBtn").textContent=
-"ADD POSITION";
-
-document.getElementById("cancelEditBtn").style.display="none";
+cancelPositionEdit();
 
 await loadPositions();
 
 }catch(e){
 
-msg.textContent="Could not save position: "+e.message;
+alert("Could not save position: "+e.message);
 
 }
 
 };
 
-// LOAD POSITIONS
-window.loadPositions=async()=>{
-
-if(!currentSchoolId)return;
-
-const container=document.getElementById("positions");
-container.textContent="Loading positions...";
-
-try{
-
-const q=query(
-collection(db,"Positions"),
-where("schoolId","==",currentSchoolId)
-);
-
-const snap=await getDocs(q);
-
-container.replaceChildren();
-
-if(snap.empty){
-
-container.textContent="No positions added yet.";
-return;
-
-}
-
-snap.forEach(d=>{
-
-const data=d.data();
-
-const item=document.createElement("div");
-item.className="item";
-
-const title=document.createElement("strong");
-title.textContent=data.name||"Unnamed position";
-
-const description=document.createElement("p");
-description.className="small";
-description.textContent=data.description||"No description";
-
-const editBtn=document.createElement("button");
-editBtn.className="edit";
-editBtn.textContent="EDIT";
-editBtn.onclick=()=>editPosition(d.id,data.name,data.description);
-
-const deleteBtn=document.createElement("button");
-deleteBtn.className="danger";
-deleteBtn.textContent="DELETE";
-deleteBtn.onclick=()=>deletePosition(d.id,data.name);
-
-item.appendChild(title);
-item.appendChild(description);
-item.appendChild(editBtn);
-item.appendChild(deleteBtn);
-
-container.appendChild(item);
-
-});
-
-}catch(e){
-
-container.textContent="Could not load positions: "+e.message;
-
-}
-
-};
-
-// EDIT POSITION
 window.editPosition=(id,name,description)=>{
 
 editingPositionId=id;
 
 document.getElementById("positionName").value=name||"";
+document.getElementById("positionDescription").value=description||"";
 
-document.getElementById("positionDescription").value=
-description||"";
-
-document.getElementById("savePositionBtn").textContent=
-"UPDATE POSITION";
-
-document.getElementById("cancelEditBtn").style.display="block";
-
-document.getElementById("positionMsg").textContent=
-"Editing: "+name;
+document.getElementById("savePositionBtn").textContent="UPDATE POSITION";
+document.getElementById("cancelPositionBtn").style.display="block";
 
 window.scrollTo({
-top:document.getElementById("positionName").getBoundingClientRect().top+
-window.scrollY-100,
+top:document.getElementById("positionName").getBoundingClientRect().top+window.scrollY-100,
 behavior:"smooth"
 });
 
 };
 
-// CANCEL EDIT
 window.cancelPositionEdit=()=>{
 
 editingPositionId=null;
@@ -513,21 +589,14 @@ editingPositionId=null;
 document.getElementById("positionName").value="";
 document.getElementById("positionDescription").value="";
 
-document.getElementById("savePositionBtn").textContent=
-"ADD POSITION";
-
-document.getElementById("cancelEditBtn").style.display="none";
-
-document.getElementById("positionMsg").textContent="";
+document.getElementById("savePositionBtn").textContent="ADD POSITION";
+document.getElementById("cancelPositionBtn").style.display="none";
 
 };
 
-// DELETE POSITION
 window.deletePosition=async(id,name)=>{
 
-const confirmed=confirm(
-"Are you sure you want to delete "+name+"?"
-);
+const confirmed=confirm("Delete position "+name+"?");
 
 if(!confirmed)return;
 
@@ -537,10 +606,6 @@ await deleteDoc(doc(db,"Positions",id));
 
 document.getElementById("positionMsg").textContent=
 "Position deleted successfully.";
-
-if(editingPositionId===id){
-cancelPositionEdit();
-}
 
 await loadPositions();
 
@@ -552,10 +617,315 @@ alert("Could not delete position: "+e.message);
 
 };
 
+// POPULATE POSITION DROPDOWN
+function populatePositionDropdown(){
+
+const select=document.getElementById("candidatePosition");
+
+select.replaceChildren();
+
+const first=document.createElement("option");
+first.value="";
+first.textContent="Select Position";
+select.appendChild(first);
+
+schoolPositions.forEach(position=>{
+
+const option=document.createElement("option");
+option.value=position.id;
+option.textContent=position.name;
+
+select.appendChild(option);
+
+});
+
+}
+
+// POPULATE ELECTION DROPDOWN
+function populateElectionDropdown(){
+
+const select=document.getElementById("candidateElection");
+
+select.replaceChildren();
+
+const first=document.createElement("option");
+first.value="";
+first.textContent="Select Election";
+select.appendChild(first);
+
+schoolElections.forEach(election=>{
+
+const option=document.createElement("option");
+option.value=election.id;
+option.textContent=election.title+" ("+election.date+")";
+
+select.appendChild(option);
+
+});
+
+}
+
+// CANDIDATES
+window.loadCandidates=async()=>{
+
+const container=document.getElementById("candidates");
+container.textContent="Loading candidates...";
+
+const q=query(
+collection(db,"Candidates"),
+where("schoolId","==",currentSchoolId)
+);
+
+const snap=await getDocs(q);
+
+container.replaceChildren();
+
+container.dataset.count=snap.size;
+
+snap.forEach(d=>{
+
+const data=d.data();
+
+const item=document.createElement("div");
+item.className="item";
+
+const title=document.createElement("strong");
+title.textContent=data.name||"Unnamed Candidate";
+
+const details=document.createElement("p");
+details.className="small";
+
+details.textContent=
+"Admission: "+(data.admissionNumber||"Not set")+
+" | Position: "+(data.positionName||"Not set")+
+" | Election: "+(data.electionTitle||"Not set");
+
+const edit=document.createElement("button");
+edit.className="edit";
+edit.textContent="EDIT";
+edit.onclick=()=>editCandidate(d.id,data);
+
+const remove=document.createElement("button");
+remove.className="danger";
+remove.textContent="DELETE";
+remove.onclick=()=>deleteCandidate(d.id,data.name);
+
+item.appendChild(title);
+item.appendChild(details);
+item.appendChild(edit);
+item.appendChild(remove);
+
+container.appendChild(item);
+
+});
+
+if(snap.empty){
+container.textContent="No candidates registered yet.";
+}
+
+};
+
+// SAVE CANDIDATE
+window.saveCandidate=async()=>{
+
+const name=document.getElementById("candidateName").value.trim();
+
+const admissionNumber=
+document.getElementById("candidateAdmission").value.trim();
+
+const positionId=
+document.getElementById("candidatePosition").value;
+
+const electionId=
+document.getElementById("candidateElection").value;
+
+if(!name||!admissionNumber||!positionId||!electionId){
+
+alert("Complete all candidate fields.");
+return;
+
+}
+
+const position=schoolPositions.find(p=>p.id===positionId);
+const election=schoolElections.find(e=>e.id===electionId);
+
+if(!position||!election){
+
+alert("Selected position or election is unavailable. Refresh and try again.");
+return;
+
+}
+
+const candidateData={
+
+name,
+admissionNumber,
+positionId,
+positionName:position.name,
+electionId,
+electionTitle:election.title,
+schoolId:currentSchoolId
+
+};
+
+try{
+
+if(editingCandidateId){
+
+await updateDoc(
+doc(db,"Candidates",editingCandidateId),
+{
+...candidateData,
+updatedAt:serverTimestamp()
+}
+);
+
+document.getElementById("candidateMsg").textContent=
+"Candidate updated successfully.";
+
+}else{
+
+await addDoc(collection(db,"Candidates"),{
+...candidateData,
+createdAt:serverTimestamp()
+});
+
+document.getElementById("candidateMsg").textContent=
+"Candidate registered successfully.";
+
+}
+
+cancelCandidateEdit();
+
+await loadCandidates();
+
+}catch(e){
+
+alert("Could not save candidate: "+e.message);
+
+}
+
+};
+
+// EDIT CANDIDATE
+window.editCandidate=(id,data)=>{
+
+editingCandidateId=id;
+
+document.getElementById("candidateName").value=data.name||"";
+
+document.getElementById("candidateAdmission").value=
+data.admissionNumber||"";
+
+document.getElementById("candidatePosition").value=
+data.positionId||"";
+
+document.getElementById("candidateElection").value=
+data.electionId||"";
+
+document.getElementById("saveCandidateBtn").textContent=
+"UPDATE CANDIDATE";
+
+document.getElementById("cancelCandidateBtn").style.display="block";
+
+window.scrollTo({
+top:document.getElementById("candidateName").getBoundingClientRect().top+window.scrollY-100,
+behavior:"smooth"
+});
+
+};
+
+// CANCEL CANDIDATE EDIT
+window.cancelCandidateEdit=()=>{
+
+editingCandidateId=null;
+
+document.getElementById("candidateName").value="";
+document.getElementById("candidateAdmission").value="";
+document.getElementById("candidatePosition").value="";
+document.getElementById("candidateElection").value="";
+
+document.getElementById("saveCandidateBtn").textContent=
+"REGISTER CANDIDATE";
+
+document.getElementById("cancelCandidateBtn").style.display="none";
+
+};
+
+// DELETE CANDIDATE
+window.deleteCandidate=async(id,name)=>{
+
+const confirmed=confirm("Delete candidate "+name+"?");
+
+if(!confirmed)return;
+
+try{
+
+await deleteDoc(doc(db,"Candidates",id));
+
+document.getElementById("candidateMsg").textContent=
+"Candidate deleted successfully.";
+
+if(editingCandidateId===id){
+cancelCandidateEdit();
+}
+
+await loadCandidates();
+
+}catch(e){
+
+alert("Could not delete candidate: "+e.message);
+
+}
+
+};
+
+// VOTERS
+window.loadVoters=async()=>{
+
+const container=document.getElementById("voters");
+container.textContent="Loading voters...";
+
+const q=query(
+collection(db,"Voters"),
+where("schoolId","==",currentSchoolId)
+);
+
+const snap=await getDocs(q);
+
+container.replaceChildren();
+
+container.dataset.count=snap.size;
+
+snap.forEach(d=>{
+
+const data=d.data();
+
+const item=document.createElement("div");
+item.className="item";
+
+item.textContent=
+(data.name||"Voter")+
+" | Admission: "+
+(data.admissionNumber||"Not set");
+
+container.appendChild(item);
+
+});
+
+if(snap.empty){
+container.textContent="No voters registered yet.";
+}
+
+};
+
 // LOGOUT
 window.logout=async()=>{
+
 currentSchoolId=null;
+
 await signOut(auth);
+
 };
 
 </script>
