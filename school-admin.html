@@ -8,68 +8,28 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f2f5fa;
- color:#17243b;
-}
-header{
- background:#071b3b;
- color:white;
- padding:20px;
- text-align:center;
- border-bottom:4px solid #d6a928;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243b}
+header{background:#071b3b;color:white;padding:20px;text-align:center;border-bottom:4px solid #d6a928}
 header h2{margin:0 0 7px}
 header p{margin:0;color:#e8c65e}
 .container{max-width:1100px;margin:20px auto;padding:15px}
-.card{
- background:white;
- padding:20px;
- border-radius:12px;
- margin-bottom:18px;
- box-shadow:0 3px 12px rgba(0,0,0,.07);
-}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
 h3{color:#092653;margin-top:0}
-input,select,button{
- width:100%;
- padding:12px;
- margin:7px 0;
- border:1px solid #ccd4e0;
- border-radius:7px;
- font-size:15px;
-}
-button{
- background:#092653;
- color:white;
- border:none;
- cursor:pointer;
- font-weight:bold;
-}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd4e0;border-radius:7px;font-size:15px}
+button{background:#092653;color:white;border:none;cursor:pointer;font-weight:bold}
 button:hover{background:#123c75}
 button.gold{background:#c69b24;color:#101b30}
 button.danger{background:#a92323}
 button.small{width:auto;padding:8px 12px;margin:3px}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:15px;
-}
-.stat{
- background:#092653;
- color:white;
- padding:18px;
- border-radius:10px;
- text-align:center;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat{background:#092653;color:white;padding:18px;border-radius:10px;text-align:center}
 .stat strong{display:block;font-size:28px;color:#f0ca56}
 .hidden{display:none}
 table{width:100%;border-collapse:collapse;min-width:600px}
 th,td{padding:11px;border-bottom:1px solid #e1e5ec;text-align:left}
 th{background:#092653;color:white}
 .table-wrap{overflow-x:auto}
-.message{padding:12px;border-radius:7px;margin:10px 0;display:none}
+.message{padding:12px;border-radius:7px;margin:10px 0;display:none;overflow-wrap:anywhere}
 .success{background:#e1f6e9;color:#145b2c}
 .error{background:#ffe4e4;color:#8b1515}
 .muted{color:#667085;font-size:13px}
@@ -80,712 +40,801 @@ footer{text-align:center;padding:22px;color:#65718a;font-size:13px}
 <body>
 
 <header>
- <h2>👑 BRAZAH SCHOOL VOTING SYSTEM 2</h2>
- <p>School Administration Dashboard</p>
+<h2>👑 BRAZAH SCHOOL VOTING SYSTEM 2</h2>
+<p>School Administration Dashboard</p>
 </header>
 
 <div class="container">
 
-<!-- LOGIN -->
 <div class="card" id="loginSection">
- <h3>School Admin Login</h3>
- <div id="loginMessage" class="message error"></div>
- <input type="email" id="loginEmail" placeholder="Email Address">
- <input type="password" id="loginPassword" placeholder="Password">
- <button onclick="login()">LOGIN</button>
+<h3>School Admin Login</h3>
+<div id="loginMessage" class="message error"></div>
+<input type="email" id="loginEmail" placeholder="Email Address">
+<input type="password" id="loginPassword" placeholder="Password">
+<button onclick="login()">LOGIN</button>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
- <div class="card">
-  <h3 id="schoolTitle">School Dashboard</h3>
-  <p id="adminName"></p>
-  <p id="schoolInfo" class="muted"></p>
-  <button class="danger" onclick="logout()">LOG OUT</button>
- </div>
+<div class="card">
+<h3 id="schoolTitle">School Dashboard</h3>
+<p id="adminName"></p>
+<p id="schoolInfo" class="muted"></p>
+<button class="danger" onclick="logout()">LOG OUT</button>
+</div>
 
- <div class="grid">
-  <div class="stat">
-   <strong id="electionCount">0</strong>
-   Elections
-  </div>
-  <div class="stat">
-   <strong id="positionCount">0</strong>
-   Positions
-  </div>
-  <div class="stat">
-   <strong id="candidateCount">0</strong>
-   Candidates
-  </div>
-  <div class="stat">
-   <strong id="voterCount">0</strong>
-   Registered Voters
-  </div>
- </div>
+<div class="grid">
+<div class="stat"><strong id="electionCount">0</strong>Elections</div>
+<div class="stat"><strong id="positionCount">0</strong>Positions</div>
+<div class="stat"><strong id="candidateCount">0</strong>Candidates</div>
+<div class="stat"><strong id="voterCount">0</strong>Registered Voters</div>
+<div class="stat"><strong id="teacherCount">0</strong>Teachers</div>
+</div>
 
- <div class="card">
-  <h3>1. Create Election</h3>
-  <div id="electionMessage" class="message"></div>
-  <input id="electionTitle" placeholder="Election Title">
-  <label>Election Date</label>
-  <input type="date" id="electionDate">
-  <button onclick="createElection()">CREATE ELECTION</button>
+<!-- ELECTIONS -->
+<div class="card">
+<h3>1. Create Election</h3>
+<div id="electionMessage" class="message"></div>
+<input id="electionTitle" placeholder="Election Title">
+<label>Election Date</label>
+<input type="date" id="electionDate">
+<button onclick="createElection()">CREATE ELECTION</button>
 
-  <h3>Registered Elections</h3>
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr><th>Election</th><th>Date</th><th>Status</th></tr>
-    </thead>
-    <tbody id="electionTable"></tbody>
-   </table>
-  </div>
- </div>
+<h3>Registered Elections</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Election</th><th>Date</th><th>Status</th></tr></thead>
+<tbody id="electionTable"></tbody>
+</table>
+</div>
+</div>
 
- <div class="card">
-  <h3>2. Manage Positions</h3>
-  <div id="positionMessage" class="message"></div>
-  <input id="positionName" placeholder="Position Name e.g. School President">
-  <input id="positionDescription" placeholder="Position Description">
-  <button onclick="savePosition()" id="positionButton">ADD POSITION</button>
-  <button class="gold hidden" id="cancelPositionEdit" onclick="cancelPositionEdit()">CANCEL EDIT</button>
+<!-- POSITIONS -->
+<div class="card">
+<h3>2. Manage Positions</h3>
+<div id="positionMessage" class="message"></div>
+<input id="positionName" placeholder="Position Name e.g. School President">
+<input id="positionDescription" placeholder="Position Description">
+<button onclick="savePosition()" id="positionButton">ADD POSITION</button>
+<button class="gold hidden" id="cancelPositionEdit" onclick="cancelPositionEdit()">CANCEL EDIT</button>
 
-  <h3>Registered Positions</h3>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Position</th><th>Description</th><th>Actions</th></tr></thead>
-    <tbody id="positionTable"></tbody>
-   </table>
-  </div>
- </div>
+<h3>Registered Positions</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Position</th><th>Description</th><th>Actions</th></tr></thead>
+<tbody id="positionTable"></tbody>
+</table>
+</div>
+</div>
 
- <div class="card">
-  <h3>3. Candidate Management</h3>
-  <div id="candidateMessage" class="message"></div>
-  <input id="candidateName" placeholder="Candidate Full Name">
-  <input id="candidateAdmission" placeholder="Candidate Admission Number">
+<!-- CANDIDATES -->
+<div class="card">
+<h3>3. Candidate Management</h3>
+<div id="candidateMessage" class="message"></div>
+<input id="candidateName" placeholder="Candidate Full Name">
+<input id="candidateAdmission" placeholder="Candidate Admission Number">
 
-  <label>Select Position</label>
-  <select id="candidatePosition">
-   <option value="">Select Position</option>
-  </select>
+<label>Select Position</label>
+<select id="candidatePosition">
+<option value="">Select Position</option>
+</select>
 
-  <label>Select Election</label>
-  <select id="candidateElection">
-   <option value="">Select Election</option>
-  </select>
+<label>Select Election</label>
+<select id="candidateElection">
+<option value="">Select Election</option>
+</select>
 
-  <button onclick="saveCandidate()" id="candidateButton">REGISTER CANDIDATE</button>
-  <button class="gold hidden" id="cancelCandidateEdit" onclick="cancelCandidateEdit()">CANCEL EDIT</button>
+<button onclick="saveCandidate()" id="candidateButton">REGISTER CANDIDATE</button>
+<button class="gold hidden" id="cancelCandidateEdit" onclick="cancelCandidateEdit()">CANCEL EDIT</button>
 
-  <h3>Registered Candidates</h3>
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr>
-      <th>Candidate</th>
-      <th>Admission Number</th>
-      <th>Position</th>
-      <th>Election</th>
-      <th>Actions</th>
-     </tr>
-    </thead>
-    <tbody id="candidateTable"></tbody>
-   </table>
-  </div>
- </div>
+<h3>Registered Candidates</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Candidate</th><th>Admission Number</th><th>Position</th><th>Election</th><th>Actions</th></tr>
+</thead>
+<tbody id="candidateTable"></tbody>
+</table>
+</div>
+</div>
 
- <div class="card">
-  <h3>4. Voter Management</h3>
-  <p class="muted">
-   Register learners using their Admission Numbers.
-   Learners do not need personal phones.
-  </p>
+<!-- VOTERS -->
+<div class="card">
+<h3>4. Voter Management</h3>
+<p class="muted">Register learners using their Admission Numbers. Learners do not need personal phones.</p>
+<div id="voterMessage" class="message"></div>
+<input id="voterName" placeholder="Learner Full Name">
+<input id="voterAdmission" placeholder="Admission Number">
+<input id="voterClass" placeholder="Class / Grade">
+<button onclick="registerVoter()">REGISTER VOTER</button>
 
-  <div id="voterMessage" class="message"></div>
+<h3>Registered Voters</h3>
+<input id="voterSearch" placeholder="Search by name or admission number" oninput="searchVoters()">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Learner Name</th><th>Admission Number</th><th>Class / Grade</th></tr></thead>
+<tbody id="voterTable"></tbody>
+</table>
+</div>
+</div>
 
-  <input id="voterName" placeholder="Learner Full Name">
-  <input id="voterAdmission" placeholder="Admission Number">
-  <input id="voterClass" placeholder="Class / Grade">
+<!-- TEACHERS -->
+<div class="card">
+<h3>5. Teacher Management</h3>
+<p class="muted">Register teachers using their name, email address and a temporary password. Each teacher account is linked to this school.</p>
 
-  <button onclick="registerVoter()">REGISTER VOTER</button>
+<div id="teacherMessage" class="message"></div>
 
-  <h3>Registered Voters</h3>
-  <input id="voterSearch" placeholder="Search by name or admission number" oninput="searchVoters()">
+<input id="teacherName" placeholder="Teacher Full Name">
+<input type="email" id="teacherEmail" placeholder="Teacher Email Address">
+<input type="password" id="teacherPassword" placeholder="Temporary Password (minimum 6 characters)">
 
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr>
-      <th>Learner Name</th>
-      <th>Admission Number</th>
-      <th>Class / Grade</th>
-     </tr>
-    </thead>
-    <tbody id="voterTable"></tbody>
-   </table>
-  </div>
- </div>
+<button onclick="registerTeacher()" id="teacherButton">REGISTER TEACHER</button>
+
+<p class="muted">
+Give the temporary password directly to the teacher. Do not share it publicly.
+</p>
+
+<h3>Registered Teachers</h3>
+<input id="teacherSearch" placeholder="Search teacher by name or email" oninput="searchTeachers()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Teacher Name</th><th>Email</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="teacherTable"></tbody>
+</table>
+</div>
+</div>
 
 </div>
 </div>
 
 <footer>
- <strong>BRAZAH BRANDING</strong><br>
- Be Bold. Be You. 👑
+<strong>BRAZAH BRANDING</strong><br>
+Be Bold. Be You. 👑
 </footer>
 
 <script type="module">
 
 import { initializeApp }
- from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut,
+createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
- getFirestore,
- doc,
- getDoc,
- addDoc,
- collection,
- getDocs,
- query,
- where,
- updateDoc,
- deleteDoc,
- runTransaction,
- serverTimestamp
+getFirestore,
+doc,
+getDoc,
+addDoc,
+collection,
+getDocs,
+query,
+where,
+updateDoc,
+deleteDoc,
+runTransaction,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
-const firebaseConfig = {
- apiKey: "AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
- authDomain: "brazah-school-voting-system-2.firebaseapp.com",
- projectId: "brazah-school-voting-system-2",
- storageBucket: "brazah-school-voting-system-2.firebasestorage.app",
- messagingSenderId: "463323547257",
- appId: "1:463323547257:web:1be3f5755a649dc173b6a8"
+const firebaseConfig={
+apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+authDomain:"brazah-school-voting-system-2.firebaseapp.com",
+projectId:"brazah-school-voting-system-2",
+storageBucket:"brazah-school-voting-system-2.firebasestorage.app",
+messagingSenderId:"463323547257",
+appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let currentUser = null;
-let schoolId = null;
-let schoolName = "";
-let positions = [];
-let elections = [];
-let candidates = [];
-let voters = [];
-let editingPositionId = null;
-let editingCandidateId = null;
+// Separate Firebase Authentication app for teacher registration.
+// This prevents the School Admin session from being replaced.
+const teacherApp=initializeApp(firebaseConfig,"teacherRegistrationApp");
+const teacherAuth=getAuth(teacherApp);
+
+let currentUser=null;
+let schoolId=null;
+let schoolName="";
+let positions=[];
+let elections=[];
+let candidates=[];
+let voters=[];
+let teachers=[];
+
+let editingPositionId=null;
+let editingCandidateId=null;
 
 
 /* HELPERS */
 
 function showMessage(id,text,type="success"){
- const el=document.getElementById(id);
- el.textContent=text;
- el.className="message "+type;
- el.style.display="block";
+const el=document.getElementById(id);
+el.textContent=text;
+el.className="message "+type;
+el.style.display="block";
 }
 
 function hideMessage(id){
- document.getElementById(id).style.display="none";
+document.getElementById(id).style.display="none";
 }
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- })[char]);
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
 }
 
 
 /* LOGIN */
 
-window.login = async function(){
- const email=document.getElementById("loginEmail").value.trim();
- const password=document.getElementById("loginPassword").value;
+window.login=async function(){
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPassword").value;
 
- if(!email || !password){
-  showMessage("loginMessage","Enter email and password.","error");
-  return;
- }
+if(!email||!password){
+showMessage("loginMessage","Enter email and password.","error");
+return;
+}
 
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(error){
-  showMessage("loginMessage",error.message,"error");
- }
+try{
+await signInWithEmailAndPassword(auth,email,password);
+}catch(error){
+showMessage("loginMessage",error.message,"error");
+}
 };
 
-window.logout = async function(){
- await signOut(auth);
+window.logout=async function(){
+await signOut(auth);
 };
 
 
-/* AUTHENTICATION AND PROFILE */
+/* AUTHENTICATION */
 
 onAuthStateChanged(auth,async user=>{
- if(!user){
-  currentUser=null;
-  schoolId=null;
-  document.getElementById("loginSection").classList.remove("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  return;
- }
+if(!user){
+currentUser=null;
+schoolId=null;
+document.getElementById("loginSection").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+return;
+}
 
- try{
-  const userRef=doc(db,"Users",user.uid);
-  const userSnap=await getDoc(userRef);
+try{
+const userSnap=await getDoc(doc(db,"Users",user.uid));
 
-  if(!userSnap.exists()){
-   throw new Error("User profile not found.");
-  }
+if(!userSnap.exists()){
+throw new Error("User profile not found.");
+}
 
-  const profile=userSnap.data();
+const profile=userSnap.data();
 
-  if(profile.role!=="schoolAdmin" || profile.active!==true || !profile.schoolId){
-   throw new Error("This account is not an active School Admin.");
-  }
+if(profile.role!=="schoolAdmin"||profile.active!==true||!profile.schoolId){
+throw new Error("This account is not an active School Admin.");
+}
 
-  currentUser=user;
-  schoolId=profile.schoolId;
+schoolId=profile.schoolId;
+currentUser=user;
 
-  const schoolSnap=await getDoc(doc(db,"Schools",schoolId));
+const schoolSnap=await getDoc(doc(db,"Schools",schoolId));
 
-  if(!schoolSnap.exists()){
-   throw new Error("School record not found.");
-  }
+if(!schoolSnap.exists()){
+throw new Error("School record not found.");
+}
 
-  const school=schoolSnap.data();
+const school=schoolSnap.data();
 
-  if(school.status!=="active"){
-   throw new Error("Your school is not active. Contact Super Admin.");
-  }
+if(school.status!=="active"){
+throw new Error("Your school is not active. Contact Super Admin.");
+}
 
-  schoolName=school.name || "School";
+schoolName=school.name||"School";
 
-  document.getElementById("schoolTitle").textContent=schoolName+" Dashboard";
-  document.getElementById("adminName").textContent="Administrator: "+(profile.name || user.email);
-  document.getElementById("schoolInfo").textContent="School ID: "+schoolId;
+document.getElementById("schoolTitle").textContent=schoolName+" Dashboard";
+document.getElementById("adminName").textContent="Administrator: "+(profile.name||user.email);
+document.getElementById("schoolInfo").textContent="School ID: "+schoolId;
 
-  document.getElementById("loginSection").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
+document.getElementById("loginSection").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
 
-  await loadAll();
+await loadAll();
 
- }catch(error){
-  alert(error.message);
-  await signOut(auth);
- }
+}catch(error){
+alert(error.message);
+await signOut(auth);
+}
 });
 
 
-/* LOAD DATA */
+/* LOAD ALL */
 
 async function loadAll(){
- await Promise.all([
-  loadElections(),
-  loadPositions(),
-  loadCandidates(),
-  loadVoters()
- ]);
- updateStats();
+await Promise.all([
+loadElections(),
+loadPositions(),
+loadCandidates(),
+loadVoters(),
+loadTeachers()
+]);
+updateStats();
 }
 
 
 /* ELECTIONS */
 
 async function loadElections(){
- const q=query(
-  collection(db,"Elections"),
-  where("schoolId","==",schoolId)
- );
+const q=query(collection(db,"Elections"),where("schoolId","==",schoolId));
+const snap=await getDocs(q);
 
- const snap=await getDocs(q);
- elections=snap.docs.map(d=>({id:d.id,...d.data()}));
+elections=snap.docs.map(d=>({id:d.id,...d.data()}));
 
- document.getElementById("electionTable").innerHTML=
- elections.map(e=>`
-  <tr>
-   <td>${escapeHTML(e.title)}</td>
-   <td>${escapeHTML(e.date)}</td>
-   <td>${escapeHTML(e.status || "draft")}</td>
-  </tr>
- `).join("") || `<tr><td colspan="3">No elections found.</td></tr>`;
+document.getElementById("electionTable").innerHTML=
+elections.map(e=>`
+<tr>
+<td>${escapeHTML(e.title)}</td>
+<td>${escapeHTML(e.date)}</td>
+<td>${escapeHTML(e.status||"draft")}</td>
+</tr>`).join("")||
+`<tr><td colspan="3">No elections found.</td></tr>`;
 
- const select=document.getElementById("candidateElection");
- select.innerHTML='<option value="">Select Election</option>';
+const select=document.getElementById("candidateElection");
+select.innerHTML='<option value="">Select Election</option>';
 
- elections.forEach(e=>{
-  select.innerHTML+=`
-   <option value="${escapeHTML(e.id)}">${escapeHTML(e.title)}</option>
-  `;
- });
-
+elections.forEach(e=>{
+select.innerHTML+=`<option value="${escapeHTML(e.id)}">${escapeHTML(e.title)}</option>`;
+});
 }
 
 window.createElection=async function(){
- hideMessage("electionMessage");
+hideMessage("electionMessage");
 
- const title=document.getElementById("electionTitle").value.trim();
- const date=document.getElementById("electionDate").value;
+const title=document.getElementById("electionTitle").value.trim();
+const date=document.getElementById("electionDate").value;
 
- if(!title || !date){
-  showMessage("electionMessage","Enter election title and date.","error");
-  return;
- }
+if(!title||!date){
+showMessage("electionMessage","Enter election title and date.","error");
+return;
+}
 
- try{
-  await addDoc(collection(db,"Elections"),{
-   title,
-   date,
-   schoolId,
-   status:"draft",
-   createdAt:serverTimestamp()
-  });
+try{
+await addDoc(collection(db,"Elections"),{
+title,date,schoolId,status:"draft",createdAt:serverTimestamp()
+});
 
-  document.getElementById("electionTitle").value="";
-  document.getElementById("electionDate").value="";
+document.getElementById("electionTitle").value="";
+document.getElementById("electionDate").value="";
 
-  showMessage("electionMessage","Election created successfully.");
-  await loadElections();
-  updateStats();
+showMessage("electionMessage","Election created successfully.");
+await loadElections();
+updateStats();
 
- }catch(error){
-  showMessage("electionMessage",error.message,"error");
- }
+}catch(error){
+showMessage("electionMessage",error.message,"error");
+}
 };
 
 
 /* POSITIONS */
 
 async function loadPositions(){
- const q=query(
-  collection(db,"Positions"),
-  where("schoolId","==",schoolId)
- );
+const q=query(collection(db,"Positions"),where("schoolId","==",schoolId));
+const snap=await getDocs(q);
 
- const snap=await getDocs(q);
- positions=snap.docs.map(d=>({id:d.id,...d.data()}));
+positions=snap.docs.map(d=>({id:d.id,...d.data()}));
 
- document.getElementById("positionTable").innerHTML=
- positions.map(p=>`
-  <tr>
-   <td>${escapeHTML(p.name)}</td>
-   <td>${escapeHTML(p.description || "")}</td>
-   <td>
-    <button class="small gold" onclick="editPosition('${p.id}')">EDIT</button>
-    <button class="small danger" onclick="removePosition('${p.id}')">DELETE</button>
-   </td>
-  </tr>
- `).join("") || `<tr><td colspan="3">No positions found.</td></tr>`;
+document.getElementById("positionTable").innerHTML=
+positions.map(p=>`
+<tr>
+<td>${escapeHTML(p.name)}</td>
+<td>${escapeHTML(p.description||"")}</td>
+<td>
+<button class="small gold" onclick="editPosition('${p.id}')">EDIT</button>
+<button class="small danger" onclick="removePosition('${p.id}')">DELETE</button>
+</td>
+</tr>`).join("")||
+`<tr><td colspan="3">No positions found.</td></tr>`;
 
- const select=document.getElementById("candidatePosition");
- select.innerHTML='<option value="">Select Position</option>';
+const select=document.getElementById("candidatePosition");
+select.innerHTML='<option value="">Select Position</option>';
 
- positions.forEach(p=>{
-  select.innerHTML+=`
-   <option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>
-  `;
- });
+positions.forEach(p=>{
+select.innerHTML+=`<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`;
+});
 }
 
 window.savePosition=async function(){
- hideMessage("positionMessage");
+hideMessage("positionMessage");
 
- const name=document.getElementById("positionName").value.trim();
- const description=document.getElementById("positionDescription").value.trim();
+const name=document.getElementById("positionName").value.trim();
+const description=document.getElementById("positionDescription").value.trim();
 
- if(!name){
-  showMessage("positionMessage","Enter position name.","error");
-  return;
- }
+if(!name){
+showMessage("positionMessage","Enter position name.","error");
+return;
+}
 
- try{
-  if(editingPositionId){
-   await updateDoc(doc(db,"Positions",editingPositionId),{
-    name,
-    description,
-    schoolId
-   });
-  }else{
-   await addDoc(collection(db,"Positions"),{
-    name,
-    description,
-    schoolId,
-    createdAt:serverTimestamp()
-   });
-  }
+try{
+if(editingPositionId){
+await updateDoc(doc(db,"Positions",editingPositionId),{name,description,schoolId});
+}else{
+await addDoc(collection(db,"Positions"),{
+name,description,schoolId,createdAt:serverTimestamp()
+});
+}
 
-  cancelPositionEdit();
-  showMessage("positionMessage","Position saved successfully.");
-  await loadPositions();
-  updateStats();
+cancelPositionEdit();
+showMessage("positionMessage","Position saved successfully.");
+await loadPositions();
+updateStats();
 
- }catch(error){
-  showMessage("positionMessage",error.message,"error");
- }
+}catch(error){
+showMessage("positionMessage",error.message,"error");
+}
 };
 
 window.editPosition=function(id){
- const p=positions.find(x=>x.id===id);
- if(!p)return;
+const p=positions.find(x=>x.id===id);
+if(!p)return;
 
- editingPositionId=id;
- document.getElementById("positionName").value=p.name || "";
- document.getElementById("positionDescription").value=p.description || "";
- document.getElementById("positionButton").textContent="UPDATE POSITION";
- document.getElementById("cancelPositionEdit").classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
+editingPositionId=id;
+document.getElementById("positionName").value=p.name||"";
+document.getElementById("positionDescription").value=p.description||"";
+document.getElementById("positionButton").textContent="UPDATE POSITION";
+document.getElementById("cancelPositionEdit").classList.remove("hidden");
 };
 
 window.cancelPositionEdit=function(){
- editingPositionId=null;
- document.getElementById("positionName").value="";
- document.getElementById("positionDescription").value="";
- document.getElementById("positionButton").textContent="ADD POSITION";
- document.getElementById("cancelPositionEdit").classList.add("hidden");
+editingPositionId=null;
+document.getElementById("positionName").value="";
+document.getElementById("positionDescription").value="";
+document.getElementById("positionButton").textContent="ADD POSITION";
+document.getElementById("cancelPositionEdit").classList.add("hidden");
 };
 
 window.removePosition=async function(id){
- if(!confirm("Delete this position?"))return;
+if(!confirm("Delete this position?"))return;
 
- try{
-  await deleteDoc(doc(db,"Positions",id));
-  await loadPositions();
-  updateStats();
- }catch(error){
-  alert(error.message);
- }
+try{
+await deleteDoc(doc(db,"Positions",id));
+await loadPositions();
+updateStats();
+}catch(error){
+alert(error.message);
+}
 };
 
 
 /* CANDIDATES */
 
 async function loadCandidates(){
- const q=query(
-  collection(db,"Candidates"),
-  where("schoolId","==",schoolId)
- );
+const q=query(collection(db,"Candidates"),where("schoolId","==",schoolId));
+const snap=await getDocs(q);
 
- const snap=await getDocs(q);
- candidates=snap.docs.map(d=>({id:d.id,...d.data()}));
+candidates=snap.docs.map(d=>({id:d.id,...d.data()}));
 
- document.getElementById("candidateTable").innerHTML=
- candidates.map(c=>`
-  <tr>
-   <td>${escapeHTML(c.name)}</td>
-   <td>${escapeHTML(c.admissionNumber)}</td>
-   <td>${escapeHTML(c.positionName)}</td>
-   <td>${escapeHTML(c.electionTitle)}</td>
-   <td>
-    <button class="small gold" onclick="editCandidate('${c.id}')">EDIT</button>
-    <button class="small danger" onclick="removeCandidate('${c.id}')">DELETE</button>
-   </td>
-  </tr>
- `).join("") || `<tr><td colspan="5">No candidates registered.</td></tr>`;
+document.getElementById("candidateTable").innerHTML=
+candidates.map(c=>`
+<tr>
+<td>${escapeHTML(c.name)}</td>
+<td>${escapeHTML(c.admissionNumber)}</td>
+<td>${escapeHTML(c.positionName)}</td>
+<td>${escapeHTML(c.electionTitle)}</td>
+<td>
+<button class="small gold" onclick="editCandidate('${c.id}')">EDIT</button>
+<button class="small danger" onclick="removeCandidate('${c.id}')">DELETE</button>
+</td>
+</tr>`).join("")||
+`<tr><td colspan="5">No candidates registered.</td></tr>`;
 }
 
 window.saveCandidate=async function(){
- hideMessage("candidateMessage");
+hideMessage("candidateMessage");
 
- const name=document.getElementById("candidateName").value.trim();
- const admissionNumber=document.getElementById("candidateAdmission").value.trim().toUpperCase();
- const positionId=document.getElementById("candidatePosition").value;
- const electionId=document.getElementById("candidateElection").value;
+const name=document.getElementById("candidateName").value.trim();
+const admissionNumber=document.getElementById("candidateAdmission").value.trim().toUpperCase();
+const positionId=document.getElementById("candidatePosition").value;
+const electionId=document.getElementById("candidateElection").value;
 
- if(!name || !admissionNumber || !positionId || !electionId){
-  showMessage("candidateMessage","Fill in all candidate details.","error");
-  return;
- }
+if(!name||!admissionNumber||!positionId||!electionId){
+showMessage("candidateMessage","Fill in all candidate details.","error");
+return;
+}
 
- const position=positions.find(p=>p.id===positionId);
- const election=elections.find(e=>e.id===electionId);
+const position=positions.find(p=>p.id===positionId);
+const election=elections.find(e=>e.id===electionId);
 
- if(!position || !election){
-  showMessage("candidateMessage","Select a valid position and election.","error");
-  return;
- }
+if(!position||!election){
+showMessage("candidateMessage","Select a valid position and election.","error");
+return;
+}
 
- try{
-  const data={
-   name,
-   admissionNumber,
-   positionId,
-   positionName:position.name,
-   electionId,
-   electionTitle:election.title,
-   schoolId
-  };
+try{
+const data={
+name,admissionNumber,positionId,positionName:position.name,
+electionId,electionTitle:election.title,schoolId
+};
 
-  if(editingCandidateId){
-   await updateDoc(doc(db,"Candidates",editingCandidateId),data);
-  }else{
-   await addDoc(collection(db,"Candidates"),{
-    ...data,
-    createdAt:serverTimestamp()
-   });
-  }
+if(editingCandidateId){
+await updateDoc(doc(db,"Candidates",editingCandidateId),data);
+}else{
+await addDoc(collection(db,"Candidates"),{
+...data,createdAt:serverTimestamp()
+});
+}
 
-  cancelCandidateEdit();
-  showMessage("candidateMessage","Candidate saved successfully.");
-  await loadCandidates();
-  updateStats();
+cancelCandidateEdit();
+showMessage("candidateMessage","Candidate saved successfully.");
+await loadCandidates();
+updateStats();
 
- }catch(error){
-  showMessage("candidateMessage",error.message,"error");
- }
+}catch(error){
+showMessage("candidateMessage",error.message,"error");
+}
 };
 
 window.editCandidate=function(id){
- const c=candidates.find(x=>x.id===id);
- if(!c)return;
+const c=candidates.find(x=>x.id===id);
+if(!c)return;
 
- editingCandidateId=id;
- document.getElementById("candidateName").value=c.name || "";
- document.getElementById("candidateAdmission").value=c.admissionNumber || "";
- document.getElementById("candidatePosition").value=c.positionId || "";
- document.getElementById("candidateElection").value=c.electionId || "";
- document.getElementById("candidateButton").textContent="UPDATE CANDIDATE";
- document.getElementById("cancelCandidateEdit").classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
+editingCandidateId=id;
+document.getElementById("candidateName").value=c.name||"";
+document.getElementById("candidateAdmission").value=c.admissionNumber||"";
+document.getElementById("candidatePosition").value=c.positionId||"";
+document.getElementById("candidateElection").value=c.electionId||"";
+document.getElementById("candidateButton").textContent="UPDATE CANDIDATE";
+document.getElementById("cancelCandidateEdit").classList.remove("hidden");
 };
 
 window.cancelCandidateEdit=function(){
- editingCandidateId=null;
- document.getElementById("candidateName").value="";
- document.getElementById("candidateAdmission").value="";
- document.getElementById("candidatePosition").value="";
- document.getElementById("candidateElection").value="";
- document.getElementById("candidateButton").textContent="REGISTER CANDIDATE";
- document.getElementById("cancelCandidateEdit").classList.add("hidden");
+editingCandidateId=null;
+document.getElementById("candidateName").value="";
+document.getElementById("candidateAdmission").value="";
+document.getElementById("candidatePosition").value="";
+document.getElementById("candidateElection").value="";
+document.getElementById("candidateButton").textContent="REGISTER CANDIDATE";
+document.getElementById("cancelCandidateEdit").classList.add("hidden");
 };
 
 window.removeCandidate=async function(id){
- if(!confirm("Delete this candidate?"))return;
+if(!confirm("Delete this candidate?"))return;
 
- try{
-  await deleteDoc(doc(db,"Candidates",id));
-  await loadCandidates();
-  updateStats();
- }catch(error){
-  alert(error.message);
- }
+try{
+await deleteDoc(doc(db,"Candidates",id));
+await loadCandidates();
+updateStats();
+}catch(error){
+alert(error.message);
+}
 };
 
 
-/* VOTER MANAGEMENT */
+/* VOTERS */
 
 async function loadVoters(){
- const q=query(
-  collection(db,"Voters"),
-  where("schoolId","==",schoolId)
- );
+const q=query(collection(db,"Voters"),where("schoolId","==",schoolId));
+const snap=await getDocs(q);
 
- const snap=await getDocs(q);
- voters=snap.docs.map(d=>({id:d.id,...d.data()}));
-
- displayVoters(voters);
- updateStats();
+voters=snap.docs.map(d=>({id:d.id,...d.data()}));
+displayVoters(voters);
+updateStats();
 }
 
 function displayVoters(list){
- document.getElementById("voterTable").innerHTML=
- list.map(v=>`
-  <tr>
-   <td>${escapeHTML(v.name)}</td>
-   <td>${escapeHTML(v.admissionNumber)}</td>
-   <td>${escapeHTML(v.className)}</td>
-  </tr>
- `).join("") || `<tr><td colspan="3">No voters registered yet.</td></tr>`;
+document.getElementById("voterTable").innerHTML=
+list.map(v=>`
+<tr>
+<td>${escapeHTML(v.name)}</td>
+<td>${escapeHTML(v.admissionNumber)}</td>
+<td>${escapeHTML(v.className)}</td>
+</tr>`).join("")||
+`<tr><td colspan="3">No voters registered yet.</td></tr>`;
 }
 
 window.searchVoters=function(){
- const term=document.getElementById("voterSearch").value.trim().toLowerCase();
+const term=document.getElementById("voterSearch").value.trim().toLowerCase();
 
- const filtered=voters.filter(v=>
-  String(v.name || "").toLowerCase().includes(term) ||
-  String(v.admissionNumber || "").toLowerCase().includes(term)
- );
-
- displayVoters(filtered);
+displayVoters(voters.filter(v=>
+String(v.name||"").toLowerCase().includes(term)||
+String(v.admissionNumber||"").toLowerCase().includes(term)
+));
 };
 
 window.registerVoter=async function(){
- hideMessage("voterMessage");
+hideMessage("voterMessage");
 
- const name=document.getElementById("voterName").value.trim();
- const admissionNumber=document.getElementById("voterAdmission").value.trim().toUpperCase();
- const className=document.getElementById("voterClass").value.trim();
+const name=document.getElementById("voterName").value.trim();
+const admissionNumber=document.getElementById("voterAdmission").value.trim().toUpperCase();
+const className=document.getElementById("voterClass").value.trim();
 
- if(!name || !admissionNumber || !className){
-  showMessage("voterMessage","Please fill in the learner name, admission number and class.","error");
-  return;
+if(!name||!admissionNumber||!className){
+showMessage("voterMessage","Fill in all learner details.","error");
+return;
+}
+
+const voterId=encodeURIComponent(schoolId+"_"+admissionNumber);
+
+try{
+await runTransaction(db,async transaction=>{
+const ref=doc(db,"Voters",voterId);
+const existing=await transaction.get(ref);
+
+if(existing.exists()){
+throw new Error("This Admission Number is already registered.");
+}
+
+transaction.set(ref,{
+name,admissionNumber,className,schoolId,
+createdAt:serverTimestamp()
+});
+});
+
+document.getElementById("voterName").value="";
+document.getElementById("voterAdmission").value="";
+document.getElementById("voterClass").value="";
+
+showMessage("voterMessage","Learner registered successfully.");
+await loadVoters();
+
+}catch(error){
+showMessage("voterMessage",error.message,"error");
+}
+};
+
+
+/* TEACHER MANAGEMENT */
+
+async function loadTeachers(){
+const q=query(collection(db,"Teachers"),where("schoolId","==",schoolId));
+const snap=await getDocs(q);
+
+teachers=snap.docs.map(d=>({id:d.id,...d.data()}));
+displayTeachers(teachers);
+updateStats();
+}
+
+function displayTeachers(list){
+document.getElementById("teacherTable").innerHTML=
+list.map(t=>`
+<tr>
+<td>${escapeHTML(t.name)}</td>
+<td>${escapeHTML(t.email)}</td>
+<td>${t.active===true?"Active":"Inactive"}</td>
+<td>
+${t.active===true
+?`<button class="small danger" onclick="changeTeacherStatus('${t.id}',false)">DEACTIVATE</button>`
+:`<button class="small gold" onclick="changeTeacherStatus('${t.id}',true)">ACTIVATE</button>`}
+</td>
+</tr>`).join("")||
+`<tr><td colspan="4">No teachers registered yet.</td></tr>`;
+}
+
+window.searchTeachers=function(){
+const term=document.getElementById("teacherSearch").value.trim().toLowerCase();
+
+displayTeachers(teachers.filter(t=>
+String(t.name||"").toLowerCase().includes(term)||
+String(t.email||"").toLowerCase().includes(term)
+));
+};
+
+window.registerTeacher=async function(){
+hideMessage("teacherMessage");
+
+const name=document.getElementById("teacherName").value.trim();
+const email=document.getElementById("teacherEmail").value.trim().toLowerCase();
+const password=document.getElementById("teacherPassword").value;
+
+if(!name||!email||!password){
+showMessage("teacherMessage","Enter teacher name, email and temporary password.","error");
+return;
+}
+
+if(password.length<6){
+showMessage("teacherMessage","Password must contain at least 6 characters.","error");
+return;
+}
+
+const button=document.getElementById("teacherButton");
+button.disabled=true;
+button.textContent="REGISTERING...";
+
+let createdUser=null;
+
+try{
+ // Create teacher account using the separate Firebase Auth instance.
+ const credential=await createUserWithEmailAndPassword(
+  teacherAuth,email,password
+ );
+
+ createdUser=credential.user;
+
+ // Save teacher profile using the School Admin's authenticated Firestore session.
+ await addDoc(collection(db,"Teachers"),{
+  uid:createdUser.uid,
+  name,
+  email,
+  schoolId,
+  schoolName,
+  active:true,
+  role:"teacher",
+  createdAt:serverTimestamp()
+ });
+
+ await signOut(teacherAuth);
+
+ document.getElementById("teacherName").value="";
+ document.getElementById("teacherEmail").value="";
+ document.getElementById("teacherPassword").value="";
+
+ showMessage(
+  "teacherMessage",
+  "Teacher account created successfully. Give the teacher their login email and temporary password."
+ );
+
+ await loadTeachers();
+
+}catch(error){
+
+ // Do not silently create another account if Firestore saving failed.
+ if(createdUser){
+  try{await signOut(teacherAuth);}catch(e){}
+  showMessage(
+   "teacherMessage",
+   "The authentication account was created, but saving the teacher profile failed. Do not register this email again yet. Error: "+error.message,
+   "error"
+  );
+ }else{
+  showMessage("teacherMessage",error.message,"error");
  }
 
- /*
-  A consistent document ID is created from the school ID
-  and admission number. A transaction checks that it does
-  not already exist before registering the learner.
- */
+}finally{
+ button.disabled=false;
+ button.textContent="REGISTER TEACHER";
+}
+};
 
- const voterId=encodeURIComponent(schoolId+"_"+admissionNumber);
+window.changeTeacherStatus=async function(id,active){
+const teacher=teachers.find(t=>t.id===id);
+if(!teacher)return;
 
- try{
-  await runTransaction(db,async transaction=>{
-   const voterRef=doc(db,"Voters",voterId);
-   const existing=await transaction.get(voterRef);
+const action=active?"activate":"deactivate";
 
-   if(existing.exists()){
-    throw new Error("This Admission Number is already registered.");
-   }
+if(!confirm("Are you sure you want to "+action+" this teacher?"))return;
 
-   transaction.set(voterRef,{
-    name,
-    admissionNumber,
-    className,
-    schoolId,
-    createdAt:serverTimestamp()
-   });
-  });
-
-  document.getElementById("voterName").value="";
-  document.getElementById("voterAdmission").value="";
-  document.getElementById("voterClass").value="";
-
-  showMessage("voterMessage","Learner registered successfully.");
-
-  await loadVoters();
-
- }catch(error){
-  showMessage("voterMessage",error.message,"error");
- }
+try{
+await updateDoc(doc(db,"Teachers",id),{active});
+showMessage("teacherMessage","Teacher status updated successfully.");
+await loadTeachers();
+}catch(error){
+showMessage("teacherMessage",error.message,"error");
+}
 };
 
 
 /* DASHBOARD COUNTS */
 
 function updateStats(){
- document.getElementById("electionCount").textContent=elections.length;
- document.getElementById("positionCount").textContent=positions.length;
- document.getElementById("candidateCount").textContent=candidates.length;
- document.getElementById("voterCount").textContent=voters.length;
+document.getElementById("electionCount").textContent=elections.length;
+document.getElementById("positionCount").textContent=positions.length;
+document.getElementById("candidateCount").textContent=candidates.length;
+document.getElementById("voterCount").textContent=voters.length;
+document.getElementById("teacherCount").textContent=teachers.length;
 }
 
 </script>
-
 </body>
 </html>
