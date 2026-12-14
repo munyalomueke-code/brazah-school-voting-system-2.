@@ -5,29 +5,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRAZAH Super Admin</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07172f;color:white;font-family:Arial,sans-serif}
-header{background:#102747;padding:20px;text-align:center;border-bottom:2px solid #d6a638}
+body{
+ margin:0;
+ background:#07172f;
+ color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#102747;
+ padding:20px;
+ text-align:center;
+ border-bottom:2px solid #d6a638
+}
 .brand{color:#e5b94f;font-weight:bold}
 h2,h3{color:#e5b94f}
 .container{max-width:1100px;margin:auto;padding:18px}
-.card{background:#102747;border:1px solid #294362;border-radius:12px;padding:18px;margin:15px 0}
-input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:6px}
-button{padding:11px 14px;border:0;border-radius:6px;background:#d6a638;color:#07172f;font-weight:bold;margin:4px;cursor:pointer}
+.card{
+ background:#102747;
+ border:1px solid #294362;
+ border-radius:12px;
+ padding:18px;
+ margin:15px 0
+}
+input{
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ border:0;
+ border-radius:6px
+}
+button{
+ padding:11px 14px;
+ border:0;
+ border-radius:6px;
+ background:#d6a638;
+ color:#07172f;
+ font-weight:bold;
+ margin:4px;
+ cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#49627f;color:white}
 .danger{background:#a83232;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.stat{background:#18385e;padding:18px;border-radius:9px;text-align:center}
-.stat strong{display:block;font-size:27px;color:#f0c65c}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:12px
+}
+.stat{
+ background:#18385e;
+ padding:18px;
+ border-radius:9px;
+ text-align:center
+}
+.stat strong{
+ display:block;
+ font-size:27px;
+ color:#f0c65c
+}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #38516e;text-align:left}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px
+}
+th,td{
+ padding:11px;
+ border-bottom:1px solid #38516e;
+ text-align:left
+}
 th{color:#e5b94f}
 .hidden{display:none}
-#message{padding:12px;text-align:center;white-space:pre-wrap}
+#message{
+ padding:12px;
+ text-align:center;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -54,28 +114,52 @@ th{color:#e5b94f}
 </div>
 
 <div class="grid">
-<div class="stat">Total Schools<strong id="totalSchools">0</strong></div>
-<div class="stat">Active Schools<strong id="activeSchools">0</strong></div>
-<div class="stat">Pending Schools<strong id="pendingSchools">0</strong></div>
-<div class="stat">Pending Admins<strong id="pendingAdmins">0</strong></div>
+<div class="stat">
+Total Schools
+<strong id="totalSchools">0</strong>
+</div>
+
+<div class="stat">
+Active Schools
+<strong id="activeSchools">0</strong>
+</div>
+
+<div class="stat">
+Pending Schools
+<strong id="pendingSchools">0</strong>
+</div>
+
+<div class="stat">
+Pending Admins
+<strong id="pendingAdmins">0</strong>
+</div>
 </div>
 
 <div class="card">
 <h3>Register New School</h3>
+
 <input id="schoolName" placeholder="School Name">
 <input id="schoolCode" placeholder="Unique Code e.g. MCS001">
 <input id="county" placeholder="County">
 <input id="schoolEmail" type="email" placeholder="School Email">
 <input id="schoolPhone" placeholder="Phone Number">
+
 <button id="addSchoolBtn">REGISTER SCHOOL</button>
 </div>
 
 <div class="card">
 <h3>Registered Schools</h3>
+
 <div class="tablewrap">
 <table>
 <thead>
-<tr><th>School</th><th>Code</th><th>County</th><th>Status</th><th>Action</th></tr>
+<tr>
+<th>School</th>
+<th>Code</th>
+<th>County</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
 </thead>
 <tbody id="schoolsTable"></tbody>
 </table>
@@ -84,10 +168,17 @@ th{color:#e5b94f}
 
 <div class="card">
 <h3>School Admin Applications</h3>
+
 <div class="tablewrap">
 <table>
 <thead>
-<tr><th>Name</th><th>Email</th><th>School</th><th>Status</th><th>Action</th></tr>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>School</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
 </thead>
 <tbody id="applicationsTable"></tbody>
 </table>
@@ -97,23 +188,39 @@ th{color:#e5b94f}
 </div>
 
 <div id="message"></div>
+
 <footer style="text-align:center;color:#cbd5e1;padding:20px">
 BRAZAH BRANDING | Be Bold. Be You.
 </footer>
+
 </div>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
-getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-getFirestore,collection,doc,getDoc,getDocs,
-addDoc,setDoc,updateDoc,serverTimestamp,query,where
+getFirestore,
+collection,
+doc,
+getDoc,
+getDocs,
+addDoc,
+setDoc,
+updateDoc,
+serverTimestamp,
+query,
+where
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 
 const firebaseConfig={
 apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
@@ -129,196 +236,422 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
+
 let admin=null;
 let schools=[];
 
+
 function showMessage(t,error=false){
-$("message").style.color=error?"#ffaaaa":"#f0c65c";
-$("message").textContent=t;
+ $("message").style.color=error?"#ffaaaa":"#f0c65c";
+ $("message").textContent=t;
 }
+
 
 function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
+
 
 async function isSuperAdmin(user){
-const s=await getDoc(doc(db,"Users",user.uid));
-return s.exists()&&s.data().role==="superAdmin"&&s.data().active===true;
+ const s=await getDoc(doc(db,"Users",user.uid));
+
+ return s.exists()
+  && s.data().role==="superAdmin"
+  && s.data().active===true;
 }
 
+
+// LOGIN
 $("loginBtn").onclick=async()=>{
-try{
-showMessage("Signing in...");
-await signInWithEmailAndPassword(
-auth,$("loginEmail").value.trim(),$("loginPassword").value
-);
-}catch(e){showMessage(e.message,true);}
+ try{
+  showMessage("Signing in...");
+
+  await signInWithEmailAndPassword(
+   auth,
+   $("loginEmail").value.trim(),
+   $("loginPassword").value
+  );
+
+ }catch(e){
+  showMessage("Login failed: "+e.message,true);
+ }
 };
 
+
+// AUTH CHECK
 onAuthStateChanged(auth,async user=>{
-if(!user){
-$("loginBox").classList.remove("hidden");
-$("dashboard").classList.add("hidden");
-return;
-}
-try{
-if(!await isSuperAdmin(user)){
-showMessage("Access denied: Super Admin only.",true);
-await signOut(auth);
-return;
-}
-admin=user;
-$("loginBox").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-await loadData();
-}catch(e){
-showMessage(e.message,true);
-await signOut(auth);
-}
+
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  admin=null;
+  return;
+ }
+
+ try{
+
+  if(!await isSuperAdmin(user)){
+   showMessage("Access denied: Super Admin only.",true);
+   await signOut(auth);
+   return;
+  }
+
+  admin=user;
+
+  $("loginBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  await loadData();
+
+ }catch(e){
+
+  showMessage(e.message,true);
+  await signOut(auth);
+
+ }
+
 });
+
 
 $("logoutBtn").onclick=()=>signOut(auth);
 $("refreshBtn").onclick=loadData;
 
+
+// LOAD DASHBOARD
 async function loadData(){
-try{
-const ss=await getDocs(collection(db,"Schools"));
-schools=ss.docs.map(d=>({id:d.id,...d.data()}));
 
-$("totalSchools").textContent=schools.length;
-$("activeSchools").textContent=schools.filter(s=>s.status==="active").length;
-$("pendingSchools").textContent=schools.filter(s=>s.status==="pending").length;
+ if(!admin)return;
 
-$("schoolsTable").innerHTML=schools.map(s=>`
-<tr>
-<td>${esc(s.name)}</td>
-<td>${esc(s.code)}</td>
-<td>${esc(s.county)}</td>
-<td>${esc(s.status)}</td>
-<td>
-<button data-school="${esc(s.id)}" data-status="active">Approve</button>
-<button class="secondary" data-school="${esc(s.id)}" data-status="pending">Pending</button>
-<button class="danger" data-school="${esc(s.id)}" data-status="suspended">Suspend</button>
-</td>
-</tr>`).join("");
+ try{
 
-const aa=await getDocs(collection(db,"SchoolAdminApplications"));
-const applications=aa.docs.map(d=>({id:d.id,...d.data()}));
-const pending=applications.filter(a=>a.status==="pending");
-$("pendingAdmins").textContent=pending.length;
+  const ss=await getDocs(collection(db,"Schools"));
 
-$("applicationsTable").innerHTML=applications.map(a=>`
-<tr>
-<td>${esc(a.name)}</td>
-<td>${esc(a.email)}</td>
-<td>${esc(a.schoolName)}</td>
-<td>${esc(a.status)}</td>
-<td>${a.status==="pending"?`
-<button data-application="${esc(a.id)}" data-action="approve">Approve</button>
-<button class="danger" data-application="${esc(a.id)}" data-action="reject">Reject</button>`:"—"}</td>
-</tr>`).join("");
+  schools=ss.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
 
-showMessage("Dashboard updated.");
-}catch(e){showMessage("Loading failed: "+e.message,true);}
+  $("totalSchools").textContent=schools.length;
+
+  $("activeSchools").textContent=
+   schools.filter(s=>s.status==="active").length;
+
+  $("pendingSchools").textContent=
+   schools.filter(s=>s.status==="pending").length;
+
+
+  $("schoolsTable").innerHTML=schools.map(s=>`
+   <tr>
+    <td>${esc(s.name)}</td>
+    <td>${esc(s.code)}</td>
+    <td>${esc(s.county)}</td>
+    <td>${esc(s.status)}</td>
+    <td>
+     <button data-school="${esc(s.id)}" data-status="active">
+      Approve
+     </button>
+
+     <button class="secondary"
+      data-school="${esc(s.id)}"
+      data-status="pending">
+      Pending
+     </button>
+
+     <button class="danger"
+      data-school="${esc(s.id)}"
+      data-status="suspended">
+      Suspend
+     </button>
+    </td>
+   </tr>
+  `).join("");
+
+
+  const aa=await getDocs(
+   collection(db,"SchoolAdminApplications")
+  );
+
+  const applications=aa.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
+
+  const pending=applications.filter(
+   a=>a.status==="pending"
+  );
+
+  $("pendingAdmins").textContent=pending.length;
+
+
+  $("applicationsTable").innerHTML=applications.map(a=>`
+   <tr>
+    <td>${esc(a.name)}</td>
+    <td>${esc(a.email)}</td>
+    <td>${esc(a.schoolName)}</td>
+    <td>${esc(a.status)}</td>
+    <td>
+     ${a.status==="pending"?`
+      <button
+       data-application="${esc(a.id)}"
+       data-action="approve">
+       Approve
+      </button>
+
+      <button class="danger"
+       data-application="${esc(a.id)}"
+       data-action="reject">
+       Reject
+      </button>
+     `:"—"}
+    </td>
+   </tr>
+  `).join("");
+
+  showMessage("Dashboard updated.");
+
+ }catch(e){
+
+  showMessage("Loading failed: "+e.message,true);
+
+ }
+
 }
 
+
+// REGISTER SCHOOL
 $("addSchoolBtn").onclick=async()=>{
-const name=$("schoolName").value.trim();
-const code=$("schoolCode").value.trim().toUpperCase();
-const county=$("county").value.trim();
-const email=$("schoolEmail").value.trim();
-const phone=$("schoolPhone").value.trim();
 
-if(!name||!code||!county){
-showMessage("Enter school name, code and county.",true);
-return;
-}
+ const name=$("schoolName").value.trim();
+ const code=$("schoolCode").value.trim().toUpperCase();
+ const county=$("county").value.trim();
+ const email=$("schoolEmail").value.trim();
+ const phone=$("schoolPhone").value.trim();
 
-try{
-const existing=await getDocs(query(collection(db,"Schools"),where("code","==",code)));
-if(!existing.empty||(await getDoc(doc(db,"PublicSchoolCodes",code))).exists()){
-throw new Error("School code already exists.");
-}
+ if(!name||!code||!county){
+  showMessage("Enter school name, code and county.",true);
+  return;
+ }
 
-const school=await addDoc(collection(db,"Schools"),{
-name,code,county,email,phone,status:"pending",
-createdAt:serverTimestamp(),createdBy:admin.uid
-});
+ try{
 
-await setDoc(doc(db,"PublicSchoolCodes",code),{
-schoolId:school.id,schoolName:name,active:false,
-createdAt:serverTimestamp()
-});
+  const existing=await getDocs(
+   query(
+    collection(db,"Schools"),
+    where("code","==",code)
+   )
+  );
 
-showMessage("School registered successfully.");
-["schoolName","schoolCode","county","schoolEmail","schoolPhone"].forEach(id=>$(id).value="");
-await loadData();
-}catch(e){showMessage(e.message,true);}
+  const publicCode=await getDoc(
+   doc(db,"PublicSchoolCodes",code)
+  );
+
+  if(!existing.empty||publicCode.exists()){
+   throw new Error("School code already exists.");
+  }
+
+  const school=await addDoc(collection(db,"Schools"),{
+   name,
+   code,
+   county,
+   email,
+   phone,
+   status:"pending",
+   createdAt:serverTimestamp(),
+   createdBy:admin.uid
+  });
+
+  await setDoc(doc(db,"PublicSchoolCodes",code),{
+   schoolId:school.id,
+   schoolName:name,
+   active:false,
+   createdAt:serverTimestamp()
+  });
+
+  showMessage("School registered successfully.");
+
+  [
+   "schoolName",
+   "schoolCode",
+   "county",
+   "schoolEmail",
+   "schoolPhone"
+  ].forEach(id=>$(id).value="");
+
+  await loadData();
+
+ }catch(e){
+
+  showMessage("School registration failed: "+e.message,true);
+
+ }
+
 };
 
+
+// SCHOOL APPROVAL / SUSPENSION
 $("schoolsTable").onclick=async e=>{
-const b=e.target.closest("button[data-school]");
-if(!b)return;
-try{
-const school=schools.find(s=>s.id===b.dataset.school);
-if(!school)throw new Error("School not found.");
 
-await updateDoc(doc(db,"Schools",school.id),{
-status:b.dataset.status,updatedAt:serverTimestamp(),updatedBy:admin.uid
-});
+ const b=e.target.closest("button[data-school]");
+ if(!b)return;
 
-await updateDoc(doc(db,"PublicSchoolCodes",school.code),{
-active:b.dataset.status==="active",updatedAt:serverTimestamp()
-});
-await loadData();
-}catch(e){showMessage(e.message,true);}
+ try{
+
+  const school=schools.find(
+   s=>s.id===b.dataset.school
+  );
+
+  if(!school)throw new Error("School not found.");
+
+  await updateDoc(
+   doc(db,"Schools",school.id),
+   {
+    status:b.dataset.status,
+    updatedAt:serverTimestamp(),
+    updatedBy:admin.uid
+   }
+  );
+
+  await updateDoc(
+   doc(db,"PublicSchoolCodes",school.code),
+   {
+    active:b.dataset.status==="active",
+    updatedAt:serverTimestamp()
+   }
+  );
+
+  showMessage("School status updated.");
+
+  await loadData();
+
+ }catch(e){
+
+  showMessage("School action failed: "+e.message,true);
+
+ }
+
 };
 
+
+// SCHOOL ADMIN APPROVAL / REJECTION
 $("applicationsTable").onclick=async e=>{
-const b=e.target.closest("button[data-application]");
-if(!b)return;
 
-const uid=b.dataset.application;
-const action=b.dataset.action;
+ const b=e.target.closest("button[data-application]");
+ if(!b)return;
 
-try{
-const ref=doc(db,"SchoolAdminApplications",uid);
-const snap=await getDoc(ref);
-if(!snap.exists())throw new Error("Application not found.");
+ const uid=b.dataset.application;
+ const action=b.dataset.action;
 
-const a=snap.data();
-if(a.status!=="pending")throw new Error("Application already processed.");
+ b.disabled=true;
 
-if(action==="approve"){
-const schoolSnap=await getDoc(doc(db,"Schools",a.schoolId));
-if(!schoolSnap.exists()||schoolSnap.data().status!=="active"){
-throw new Error("Activate the school before approving its admin.");
-}
+ try{
 
-await setDoc(doc(db,"Users",uid),{
-name:a.name,email:a.email,role:"schoolAdmin",
-active:true,schoolId:a.schoolId,
-createdAt:serverTimestamp(),
-approvedAt:serverTimestamp(),
-approvedBy:admin.uid
-});
+  const ref=doc(db,"SchoolAdminApplications",uid);
+  const snap=await getDoc(ref);
 
-await updateDoc(ref,{
-status:"approved",approvedAt:serverTimestamp(),approvedBy:admin.uid
-});
-showMessage("School Admin approved.");
-}else{
-await updateDoc(ref,{
-status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:admin.uid
-});
-showMessage("Application rejected.");
-}
+  if(!snap.exists()){
+   throw new Error("Application not found.");
+  }
 
-await loadData();
-}catch(e){showMessage("Action failed: "+e.message,true);}
+  const a=snap.data();
+
+  if(a.status!=="pending"){
+   throw new Error("Application already processed.");
+  }
+
+
+  if(action==="approve"){
+
+   // Confirm school is active
+   const schoolSnap=await getDoc(
+    doc(db,"Schools",a.schoolId)
+   );
+
+   if(!schoolSnap.exists()){
+    throw new Error("School not found.");
+   }
+
+   if(schoolSnap.data().status!=="active"){
+    throw new Error("Activate the school before approving its admin.");
+   }
+
+
+   // Create or verify School Admin profile
+   const userRef=doc(db,"Users",uid);
+   const userSnap=await getDoc(userRef);
+
+   if(!userSnap.exists()){
+
+    await setDoc(userRef,{
+     name:a.name,
+     email:a.email,
+     phone:a.phone||"",
+     role:"schoolAdmin",
+     active:true,
+     schoolId:a.schoolId,
+     createdAt:serverTimestamp()
+    });
+
+   }else{
+
+    const existing=userSnap.data();
+
+    if(
+     existing.role!=="schoolAdmin"||
+     existing.active!==true||
+     existing.schoolId!==a.schoolId
+    ){
+     throw new Error(
+      "Existing user profile does not match this application. Check Users document."
+     );
+    }
+
+   }
+
+
+   // Update status ONLY.
+   // This matches the current Firestore Rules.
+   await updateDoc(ref,{
+    status:"approved"
+   });
+
+   showMessage(
+    "School Admin approved successfully!"
+   );
+
+
+  }else if(action==="reject"){
+
+   // Update status ONLY.
+   await updateDoc(ref,{
+    status:"rejected"
+   });
+
+   showMessage("Application rejected.");
+
+  }
+
+  await loadData();
+
+ }catch(e){
+
+  showMessage(
+   "Action failed: "+e.message,
+   true
+  );
+
+  b.disabled=false;
+
+ }
+
 };
+
 </script>
+
 </body>
 </html>
