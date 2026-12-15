@@ -5,23 +5,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Teacher Dashboard | BRAZAH</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243a}
-header{background:#071b3b;color:white;padding:20px}
-header h2{margin:0;color:#f5c542}
-.container{max-width:900px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #00000012}
-input,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #ccd3df}
-button{background:#071b3b;color:white;border:0;font-weight:bold;cursor:pointer}
-.logout{background:#a32121;width:auto;padding:10px 18px}
-h3{color:#09264c}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
+header{background:#101d3a;color:white;padding:22px}
+header h2{margin:0;color:#e5b94f}
+.container{max-width:1000px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 9px #00000010}
+h3{color:#14264a;margin-top:0}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
+input{border:1px solid #ccd2dd}
+button{background:#14264a;color:white;border:0;font-weight:bold;cursor:pointer}
+button.gold{background:#d5a638;color:#172033}
+button.red{background:#b83232}
 .hidden{display:none}
-.notice{padding:12px;background:#fff4d2;border-radius:8px}
-footer{text-align:center;padding:20px;color:#667085}
-#message{overflow-wrap:anywhere}
+.message{padding:12px;background:#fff4d6;border-radius:7px;margin-top:10px}
+.success{color:#16804a;font-weight:bold}
+.muted{color:#667085;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:#eef2f8;padding:15px;border-radius:9px}
+.stat strong{font-size:25px;color:#14264a}
+.item{border:1px solid #e3e7ef;border-radius:9px;padding:14px;margin:10px 0}
+.item h4{margin:0 0 8px;color:#14264a}
+.status{font-weight:bold;color:#16804a}
+.badge{display:inline-block;padding:5px 9px;background:#e8edf7;border-radius:5px;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e7eb}
+th{background:#eef1f7}
+footer{text-align:center;padding:22px;color:#667085;font-size:13px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -31,37 +46,71 @@ footer{text-align:center;padding:20px;color:#667085}
 
 <div class="container">
 
-<div class="card" id="loginBox">
+<div class="card" id="loginCard">
 <h3>Teacher Login</h3>
-<p>Login using your registered teacher account.</p>
-<input id="email" type="email" placeholder="Teacher Email">
+<input id="email" type="email" placeholder="Teacher email">
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">LOGIN</button>
-<p id="message"></p>
+<button id="loginButton">LOGIN</button>
+<p id="loginMessage" class="message"></p>
 </div>
 
 <div id="dashboard" class="hidden">
 
 <div class="card">
-<button class="logout" id="logoutBtn">LOG OUT</button>
-<h3>Welcome, <span id="teacherName"></span></h3>
-<p>School: <strong id="schoolName"></strong></p>
-<p>Email: <strong id="teacherEmail"></strong></p>
-<p>Account: <strong id="teacherStatus">Active</strong></p>
+<h3 id="teacherName">Teacher Dashboard</h3>
+<p id="teacherEmail" class="muted"></p>
+<p id="schoolName" class="muted"></p>
+<p class="status">ACCOUNT ACTIVE</p>
+<button class="red" id="logoutButton">LOGOUT</button>
 </div>
 
-<div class="card notice">
-<strong>Teacher account verified.</strong>
-<p>Your teacher profile has been found successfully.</p>
-<p>School election information will be enabled after the school-specific access permissions are configured.</p>
+<div class="card">
+<h3>School Election Overview</h3>
+<div class="grid">
+<div class="stat">
+<p>Elections</p>
+<strong id="electionCount">0</strong>
+</div>
+<div class="stat">
+<p>Positions</p>
+<strong id="positionCount">0</strong>
+</div>
+<div class="stat">
+<p>Candidates</p>
+<strong id="candidateCount">0</strong>
+</div>
+</div>
+<p class="muted">These figures show records belonging to your school only.</p>
+</div>
+
+<div class="card">
+<h3>School Elections</h3>
+<div id="electionList">Loading elections...</div>
+</div>
+
+<div class="card">
+<h3>Election Positions</h3>
+<div id="positionList">Loading positions...</div>
+</div>
+
+<div class="card">
+<h3>Election Candidates</h3>
+<div id="candidateList">Loading candidates...</div>
+</div>
+
+<div class="card">
+<h3>Teacher Permissions</h3>
+<p class="success">Your teacher account is verified.</p>
+<p>You can view your school's election information.</p>
+<p class="muted">Candidate editing, voter registration, vote submission and results management are not available in this dashboard.</p>
 </div>
 
 </div>
 </div>
 
 <footer>
-BRAZAH BRANDING ♛ B<br>
-Be Bold. Be You.
+BRAZAH BRANDING<br>
+♛ BRAZAH | Be Bold. Be You.
 </footer>
 
 <script type="module">
@@ -72,17 +121,19 @@ from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
  getAuth,
  signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
+ signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
  getFirestore,
+ doc,
+ getDoc,
  collection,
  query,
  where,
  getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 
 const firebaseConfig={
  apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
@@ -97,95 +148,255 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-const $=id=>document.getElementById(id);
+const loginCard=document.getElementById("loginCard");
+const dashboard=document.getElementById("dashboard");
+const loginMessage=document.getElementById("loginMessage");
 
-$("loginBtn").addEventListener("click",async()=>{
+let schoolId=null;
 
- const email=$("email").value.trim();
- const password=$("password").value;
 
- if(!email||!password){
-  $("message").textContent="Enter email and password.";
+// LOGIN
+document.getElementById("loginButton").addEventListener("click",login);
+
+async function login(){
+
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(!email || !password){
+  loginMessage.textContent="Enter your email and password.";
   return;
  }
 
- $("loginBtn").disabled=true;
- $("message").textContent="Logging in...";
-
- try{
-  await signInWithEmailAndPassword(auth,email,password);
- }catch(error){
-  $("message").textContent="Login failed: "+error.message;
- }
-
- $("loginBtn").disabled=false;
-});
-
-onAuthStateChanged(auth,async user=>{
-
- if(!user){
-  $("loginBox").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  return;
- }
-
- $("message").textContent="Checking teacher account...";
+ loginMessage.textContent="Checking your account...";
 
  try{
 
+  const result=await signInWithEmailAndPassword(
+   auth,email,password
+  );
+
+  const user=result.user;
+
+  // Check authoritative teacher profile
+  const userRef=doc(db,"Users",user.uid);
+  const userSnap=await getDoc(userRef);
+
+  if(!userSnap.exists()){
+   throw new Error("Teacher profile not found.");
+  }
+
+  const profile=userSnap.data();
+
+  if(
+   profile.role!=="teacher" ||
+   profile.active!==true ||
+   !profile.schoolId
+  ){
+   throw new Error("Your teacher account is inactive or not approved.");
+  }
+
+  schoolId=profile.schoolId;
+
+  // Confirm teacher directory record
   const teacherQuery=query(
    collection(db,"Teachers"),
    where("uid","==",user.uid),
    where("active","==",true)
   );
 
-  const teacherSnapshot=await getDocs(teacherQuery);
+  const teacherSnap=await getDocs(teacherQuery);
 
-  if(teacherSnapshot.empty){
-   throw new Error(
-    "Active teacher profile not found. Contact your School Admin."
-   );
+  if(teacherSnap.empty){
+   throw new Error("Active teacher record not found. Contact your School Admin.");
   }
 
-  if(teacherSnapshot.size!==1){
-   throw new Error(
-    "More than one teacher profile was found. Contact your School Admin."
-   );
+  const teacher=teacherSnap.docs[0].data();
+
+  if(teacher.schoolId!==schoolId){
+   throw new Error("Teacher school information does not match.");
   }
 
-  const teacher=teacherSnapshot.docs[0].data();
+  // Check school status
+  const schoolSnap=await getDoc(
+   doc(db,"Schools",schoolId)
+  );
 
-  if(teacher.active!==true){
-   throw new Error("Teacher account is inactive.");
+  if(!schoolSnap.exists()){
+   throw new Error("School record not found.");
   }
 
-  if(!teacher.schoolId){
-   throw new Error("School information is missing.");
+  const school=schoolSnap.data();
+
+  if(school.status!=="active"){
+   throw new Error("Your school is not currently active.");
   }
 
-  $("teacherName").textContent=teacher.name||"Teacher";
-  $("schoolName").textContent=teacher.schoolName||"School";
-  $("teacherEmail").textContent=teacher.email||user.email||"";
-  $("teacherStatus").textContent="Active";
+  document.getElementById("teacherName").textContent=
+   teacher.name || profile.name || "Teacher";
 
-  $("loginBox").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
+  document.getElementById("teacherEmail").textContent=
+   teacher.email || user.email;
+
+  document.getElementById("schoolName").textContent=
+   "School: "+(school.name || school.schoolName || teacher.schoolName || "School");
+
+  loginCard.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  await loadSchoolInformation();
 
  }catch(error){
 
-  $("message").textContent=error.message;
-  $("loginBox").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
+  loginMessage.textContent=error.message;
 
-  await signOut(auth);
+  if(auth.currentUser){
+   await signOut(auth);
+  }
+ }
+}
+
+
+// LOAD SCHOOL INFORMATION
+async function loadSchoolInformation(){
+
+ try{
+
+  const electionQuery=query(
+   collection(db,"Elections"),
+   where("schoolId","==",schoolId)
+  );
+
+  const positionQuery=query(
+   collection(db,"Positions"),
+   where("schoolId","==",schoolId)
+  );
+
+  const candidateQuery=query(
+   collection(db,"Candidates"),
+   where("schoolId","==",schoolId)
+  );
+
+  const [electionSnap,positionSnap,candidateSnap]=
+   await Promise.all([
+    getDocs(electionQuery),
+    getDocs(positionQuery),
+    getDocs(candidateQuery)
+   ]);
+
+  const elections=electionSnap.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  const positions=positionSnap.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  const candidates=candidateSnap.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  document.getElementById("electionCount").textContent=elections.length;
+  document.getElementById("positionCount").textContent=positions.length;
+  document.getElementById("candidateCount").textContent=candidates.length;
+
+  displayElections(elections);
+  displayPositions(positions);
+  displayCandidates(candidates);
+
+ }catch(error){
+
+  document.getElementById("electionList").textContent=
+   "Could not load school election information: "+error.message;
+
+  document.getElementById("positionList").textContent=
+   "Position information could not be loaded.";
+
+  document.getElementById("candidateList").textContent=
+   "Candidate information could not be loaded.";
+ }
+}
+
+
+// DISPLAY ELECTIONS
+function displayElections(items){
+
+ const container=document.getElementById("electionList");
+
+ if(items.length===0){
+  container.textContent="No elections have been created for this school yet.";
+  return;
  }
 
-});
+ container.innerHTML=items.map(e=>`
+  <div class="item">
+   <h4>${escapeHtml(e.title)}</h4>
+   <p>Date: ${escapeHtml(e.date || "Not set")}</p>
+   <span class="badge">${escapeHtml(e.status || "draft")}</span>
+  </div>
+ `).join("");
+}
 
-$("logoutBtn").addEventListener("click",async()=>{
+
+// DISPLAY POSITIONS
+function displayPositions(items){
+
+ const container=document.getElementById("positionList");
+
+ if(items.length===0){
+  container.textContent="No positions have been added yet.";
+  return;
+ }
+
+ container.innerHTML=items.map(p=>`
+  <div class="item">
+   <h4>${escapeHtml(p.name)}</h4>
+   <p>${escapeHtml(p.description || "No description")}</p>
+  </div>
+ `).join("");
+}
+
+
+// DISPLAY CANDIDATES
+function displayCandidates(items){
+
+ const container=document.getElementById("candidateList");
+
+ if(items.length===0){
+  container.textContent="No candidates have been registered yet.";
+  return;
+ }
+
+ container.innerHTML=items.map(c=>`
+  <div class="item">
+   <h4>${escapeHtml(c.name)}</h4>
+   <p>Position: ${escapeHtml(c.positionName || "Not specified")}</p>
+   <p>Election: ${escapeHtml(c.electionTitle || "Not specified")}</p>
+  </div>
+ `).join("");
+}
+
+
+// SAFE TEXT DISPLAY
+function escapeHtml(value){
+
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+
+// LOGOUT
+document.getElementById("logoutButton").addEventListener("click",async()=>{
  await signOut(auth);
+ location.reload();
 });
 
 </script>
+
 </body>
 </html>
