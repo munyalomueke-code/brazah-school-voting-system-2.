@@ -8,120 +8,234 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
-header{background:#101d3a;color:white;padding:22px}
-header h2{margin:0;color:#e5b94f}
-.container{max-width:1000px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 9px #00000010}
-h3{color:#14264a;margin-top:0}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
-input{border:1px solid #ccd2dd}
-button{background:#14264a;color:white;border:0;font-weight:bold;cursor:pointer}
-button.gold{background:#d5a638;color:#172033}
-button.red{background:#b83232}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f4f9;
+ color:#172033;
+}
+header{
+ background:#071a36;
+ color:white;
+ padding:20px;
+ text-align:center;
+ border-bottom:4px solid #d6aa36;
+}
+header h2{margin:0}
+header p{color:#e5c66e;margin:7px 0 0}
+.container{
+ max-width:1100px;
+ margin:20px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:20px;
+ margin-bottom:18px;
+ border-radius:12px;
+ box-shadow:0 3px 12px #00000012;
+}
+h3{color:#09254b;margin-top:0}
+input,button{
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ border-radius:7px;
+ font-size:15px;
+}
+input{
+ border:1px solid #ccd3df;
+}
+button{
+ border:none;
+ background:#09254b;
+ color:white;
+ cursor:pointer;
+ font-weight:bold;
+}
+button:hover{background:#123d70}
+button.gold{background:#bd9026;color:#111}
+button.red{background:#a52a2a}
+button.small{
+ width:auto;
+ padding:9px 14px;
+}
 .hidden{display:none}
-.message{padding:12px;background:#fff4d6;border-radius:7px;margin-top:10px}
-.success{color:#16804a;font-weight:bold}
-.muted{color:#667085;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.stat{background:#eef2f8;padding:15px;border-radius:9px}
-.stat strong{font-size:25px;color:#14264a}
-.item{border:1px solid #e3e7ef;border-radius:9px;padding:14px;margin:10px 0}
-.item h4{margin:0 0 8px;color:#14264a}
-.status{font-weight:bold;color:#16804a}
-.badge{display:inline-block;padding:5px 9px;background:#e8edf7;border-radius:5px;font-size:12px}
-table{width:100%;border-collapse:collapse;margin-top:10px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #e5e7eb}
-th{background:#eef1f7}
-footer{text-align:center;padding:22px;color:#667085;font-size:13px}
+.status{
+ display:inline-block;
+ padding:5px 10px;
+ border-radius:15px;
+ font-size:12px;
+ background:#e9edf4;
+ color:#25344a;
+}
+.status.active,.status.open{
+ background:#d9f5e4;
+ color:#176534;
+}
+.status.closed{
+ background:#fce1e1;
+ color:#9b2525;
+}
+.status.draft{
+ background:#fff0c9;
+ color:#795600;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:14px;
+}
+.stat{
+ background:#f2f5fa;
+ padding:16px;
+ border-radius:10px;
+ text-align:center;
+}
+.stat strong{
+ display:block;
+ font-size:27px;
+ color:#bd9026;
+ margin-top:8px;
+}
+.election{
+ border:1px solid #dce2ec;
+ padding:15px;
+ border-radius:10px;
+ margin:12px 0;
+}
+.election h4{margin:0 0 8px;color:#09254b}
+.candidate{
+ background:#f4f6fa;
+ border-radius:8px;
+ padding:12px;
+ margin:8px 0;
+}
+.muted{color:#697586;font-size:13px}
+#message{
+ padding:12px;
+ border-radius:8px;
+ margin:10px 0;
+ display:none;
+}
+footer{
+ background:#071a36;
+ color:#e5c66e;
+ text-align:center;
+ padding:18px;
+ margin-top:30px;
+ font-size:13px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h2>♛ BRAZAH SCHOOL VOTING SYSTEM 2</h2>
-<p>Teacher Dashboard | Be Bold. Be You.</p>
+ <h2>♛ BRAZAH SCHOOL VOTING SYSTEM 2</h2>
+ <p>Teacher Dashboard | Be Bold. Be You.</p>
 </header>
 
 <div class="container">
 
-<div class="card" id="loginCard">
-<h3>Teacher Login</h3>
-<input id="email" type="email" placeholder="Teacher email">
-<input id="password" type="password" placeholder="Password">
-<button id="loginButton">LOGIN</button>
-<p id="loginMessage" class="message"></p>
+<div id="message"></div>
+
+<!-- LOGIN -->
+<div class="card" id="loginSection">
+ <h3>Teacher Login</h3>
+ <p class="muted">Sign in using your registered teacher account.</p>
+
+ <input type="email" id="email" placeholder="Teacher Email">
+ <input type="password" id="password" placeholder="Password">
+
+ <button id="loginBtn" onclick="login()">LOGIN</button>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
-<div class="card">
-<h3 id="teacherName">Teacher Dashboard</h3>
-<p id="teacherEmail" class="muted"></p>
-<p id="schoolName" class="muted"></p>
-<p class="status">ACCOUNT ACTIVE</p>
-<button class="red" id="logoutButton">LOGOUT</button>
-</div>
+ <div class="card">
+  <h3>Welcome, <span id="teacherName">Teacher</span></h3>
+  <p>School: <strong id="schoolName">-</strong></p>
+  <p class="muted">School ID: <span id="schoolId">-</span></p>
+  <button class="red small" onclick="logout()">LOGOUT</button>
+ </div>
 
-<div class="card">
-<h3>School Election Overview</h3>
-<div class="grid">
-<div class="stat">
-<p>Elections</p>
-<strong id="electionCount">0</strong>
-</div>
-<div class="stat">
-<p>Positions</p>
-<strong id="positionCount">0</strong>
-</div>
-<div class="stat">
-<p>Candidates</p>
-<strong id="candidateCount">0</strong>
-</div>
-</div>
-<p class="muted">These figures show records belonging to your school only.</p>
-</div>
+ <div class="card">
+  <h3>Dashboard Overview</h3>
+  <div class="grid">
+   <div class="stat">
+    Total Elections
+    <strong id="totalElections">0</strong>
+   </div>
+   <div class="stat">
+    Total Positions
+    <strong id="totalPositions">0</strong>
+   </div>
+   <div class="stat">
+    Total Candidates
+    <strong id="totalCandidates">0</strong>
+   </div>
+  </div>
+ </div>
 
-<div class="card">
-<h3>School Elections</h3>
-<div id="electionList">Loading elections...</div>
-</div>
+ <!-- ELECTION MANAGEMENT -->
+ <div class="card">
+  <h3>Manage Election</h3>
+  <p class="muted">
+   View elections, inspect positions and review candidates
+   registered for your school.
+  </p>
 
-<div class="card">
-<h3>Election Positions</h3>
-<div id="positionList">Loading positions...</div>
-</div>
+  <input
+   type="text"
+   id="searchElection"
+   placeholder="Search elections..."
+   oninput="displayElections()"
+  >
 
-<div class="card">
-<h3>Election Candidates</h3>
-<div id="candidateList">Loading candidates...</div>
-</div>
+  <div id="electionsList">
+   Loading elections...
+  </div>
+ </div>
 
-<div class="card">
-<h3>Teacher Permissions</h3>
-<p class="success">Your teacher account is verified.</p>
-<p>You can view your school's election information.</p>
-<p class="muted">Candidate editing, voter registration, vote submission and results management are not available in this dashboard.</p>
-</div>
+ <!-- SELECTED ELECTION -->
+ <div class="card hidden" id="electionDetails">
+  <h3>Election Details</h3>
+
+  <h4 id="selectedElectionTitle"></h4>
+  <p>Status: <span id="selectedElectionStatus" class="status"></span></p>
+  <p>Date: <span id="selectedElectionDate">-</span></p>
+
+  <button class="gold" onclick="showCandidates()">
+   VIEW POSITIONS AND CANDIDATES
+  </button>
+
+  <div id="positionsAndCandidates" class="hidden">
+   <hr>
+   <h3>Positions and Candidates</h3>
+   <div id="candidateResults"></div>
+  </div>
+ </div>
 
 </div>
 </div>
 
 <footer>
-BRAZAH BRANDING<br>
-♛ BRAZAH | Be Bold. Be You.
+ <strong>BRAZAH BRANDING</strong><br>
+ ♛ B | Be Bold. Be You.
 </footer>
 
 <script type="module">
 
 import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+ from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
  getAuth,
  signInWithEmailAndPassword,
- signOut
+ signOut,
+ onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
@@ -135,7 +249,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
-const firebaseConfig={
+const firebaseConfig = {
  apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
  authDomain:"brazah-school-voting-system-2.firebaseapp.com",
  projectId:"brazah-school-voting-system-2",
@@ -144,61 +258,92 @@ const firebaseConfig={
  appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const loginCard=document.getElementById("loginCard");
-const dashboard=document.getElementById("dashboard");
-const loginMessage=document.getElementById("loginMessage");
+let currentTeacher = null;
+let currentSchoolId = null;
+let elections = [];
+let positions = [];
+let candidates = [];
+let selectedElection = null;
 
-let schoolId=null;
+
+function message(text,type="info"){
+ const box=document.getElementById("message");
+ box.style.display="block";
+ box.textContent=text;
+ box.style.background=type==="error"?"#ffe1e1":"#e3f3e8";
+ box.style.color=type==="error"?"#9b2020":"#176534";
+}
 
 
-// LOGIN
-document.getElementById("loginButton").addEventListener("click",login);
+function hideMessage(){
+ document.getElementById("message").style.display="none";
+}
 
-async function login(){
+
+window.login = async function(){
+
+ hideMessage();
 
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
  if(!email || !password){
-  loginMessage.textContent="Enter your email and password.";
+  message("Enter your email and password.","error");
   return;
  }
 
- loginMessage.textContent="Checking your account...";
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;
+ btn.textContent="PLEASE WAIT...";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  message("Login failed: "+error.message,"error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="LOGIN";
+ }
+};
+
+
+onAuthStateChanged(auth,async(user)=>{
+
+ if(!user){
+  document.getElementById("loginSection").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  return;
+ }
 
  try{
 
-  const result=await signInWithEmailAndPassword(
-   auth,email,password
-  );
+  message("Verifying teacher account...");
 
-  const user=result.user;
-
-  // Check authoritative teacher profile
   const userRef=doc(db,"Users",user.uid);
   const userSnap=await getDoc(userRef);
 
   if(!userSnap.exists()){
-   throw new Error("Teacher profile not found.");
+   throw new Error("Teacher profile was not found. Contact your School Admin.");
   }
 
-  const profile=userSnap.data();
+  const teacher=userSnap.data();
 
-  if(
-   profile.role!=="teacher" ||
-   profile.active!==true ||
-   !profile.schoolId
-  ){
-   throw new Error("Your teacher account is inactive or not approved.");
+  if(teacher.role!=="teacher" || teacher.active!==true){
+   throw new Error("This teacher account is not active or is not authorized.");
   }
 
-  schoolId=profile.schoolId;
+  if(!teacher.schoolId){
+   throw new Error("Teacher account has no school assigned.");
+  }
 
-  // Confirm teacher directory record
+  currentTeacher=teacher;
+  currentSchoolId=teacher.schoolId;
+
+  // Verify teacher directory record
   const teacherQuery=query(
    collection(db,"Teachers"),
    where("uid","==",user.uid),
@@ -208,18 +353,12 @@ async function login(){
   const teacherSnap=await getDocs(teacherQuery);
 
   if(teacherSnap.empty){
-   throw new Error("Active teacher record not found. Contact your School Admin.");
+   throw new Error("Active teacher directory record not found. Contact your School Admin.");
   }
 
-  const teacher=teacherSnap.docs[0].data();
-
-  if(teacher.schoolId!==schoolId){
-   throw new Error("Teacher school information does not match.");
-  }
-
-  // Check school status
+  // Verify school
   const schoolSnap=await getDoc(
-   doc(db,"Schools",schoolId)
+   doc(db,"Schools",currentSchoolId)
   );
 
   if(!schoolSnap.exists()){
@@ -233,168 +372,262 @@ async function login(){
   }
 
   document.getElementById("teacherName").textContent=
-   teacher.name || profile.name || "Teacher";
-
-  document.getElementById("teacherEmail").textContent=
-   teacher.email || user.email;
+   teacher.name || "Teacher";
 
   document.getElementById("schoolName").textContent=
-   "School: "+(school.name || school.schoolName || teacher.schoolName || "School");
+   teacher.schoolName || school.name || school.schoolName || "School";
 
-  loginCard.classList.add("hidden");
-  dashboard.classList.remove("hidden");
+  document.getElementById("schoolId").textContent=currentSchoolId;
 
-  await loadSchoolInformation();
+  document.getElementById("loginSection").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  hideMessage();
+
+  await loadSchoolData();
 
  }catch(error){
 
-  loginMessage.textContent=error.message;
+  message(error.message,"error");
 
-  if(auth.currentUser){
-   await signOut(auth);
-  }
+  await signOut(auth);
+
  }
-}
+
+});
 
 
-// LOAD SCHOOL INFORMATION
-async function loadSchoolInformation(){
+async function loadSchoolData(){
 
  try{
 
+  // Load school elections
   const electionQuery=query(
    collection(db,"Elections"),
-   where("schoolId","==",schoolId)
+   where("schoolId","==",currentSchoolId)
   );
 
+  const electionSnap=await getDocs(electionQuery);
+
+  elections=[];
+  electionSnap.forEach(item=>{
+   elections.push({
+    id:item.id,
+    ...item.data()
+   });
+  });
+
+  // Load school positions
   const positionQuery=query(
    collection(db,"Positions"),
-   where("schoolId","==",schoolId)
+   where("schoolId","==",currentSchoolId)
   );
 
+  const positionSnap=await getDocs(positionQuery);
+
+  positions=[];
+  positionSnap.forEach(item=>{
+   positions.push({
+    id:item.id,
+    ...item.data()
+   });
+  });
+
+  // Load school candidates
   const candidateQuery=query(
    collection(db,"Candidates"),
-   where("schoolId","==",schoolId)
+   where("schoolId","==",currentSchoolId)
   );
 
-  const [electionSnap,positionSnap,candidateSnap]=
-   await Promise.all([
-    getDocs(electionQuery),
-    getDocs(positionQuery),
-    getDocs(candidateQuery)
-   ]);
+  const candidateSnap=await getDocs(candidateQuery);
 
-  const elections=electionSnap.docs.map(d=>({
-   id:d.id,...d.data()
-  }));
+  candidates=[];
+  candidateSnap.forEach(item=>{
+   candidates.push({
+    id:item.id,
+    ...item.data()
+   });
+  });
 
-  const positions=positionSnap.docs.map(d=>({
-   id:d.id,...d.data()
-  }));
+  document.getElementById("totalElections").textContent=elections.length;
+  document.getElementById("totalPositions").textContent=positions.length;
+  document.getElementById("totalCandidates").textContent=candidates.length;
 
-  const candidates=candidateSnap.docs.map(d=>({
-   id:d.id,...d.data()
-  }));
-
-  document.getElementById("electionCount").textContent=elections.length;
-  document.getElementById("positionCount").textContent=positions.length;
-  document.getElementById("candidateCount").textContent=candidates.length;
-
-  displayElections(elections);
-  displayPositions(positions);
-  displayCandidates(candidates);
+  displayElections();
 
  }catch(error){
-
-  document.getElementById("electionList").textContent=
-   "Could not load school election information: "+error.message;
-
-  document.getElementById("positionList").textContent=
-   "Position information could not be loaded.";
-
-  document.getElementById("candidateList").textContent=
-   "Candidate information could not be loaded.";
+  message("Could not load school information: "+error.message,"error");
  }
+
 }
 
 
-// DISPLAY ELECTIONS
-function displayElections(items){
+window.displayElections=function(){
 
- const container=document.getElementById("electionList");
+ const list=document.getElementById("electionsList");
+ const search=document.getElementById("searchElection").value.toLowerCase();
 
- if(items.length===0){
-  container.textContent="No elections have been created for this school yet.";
+ const filtered=elections.filter(e=>
+  (e.title || "").toLowerCase().includes(search)
+ );
+
+ if(filtered.length===0){
+  list.innerHTML="<p>No elections found.</p>";
   return;
  }
 
- container.innerHTML=items.map(e=>`
-  <div class="item">
-   <h4>${escapeHtml(e.title)}</h4>
-   <p>Date: ${escapeHtml(e.date || "Not set")}</p>
-   <span class="badge">${escapeHtml(e.status || "draft")}</span>
-  </div>
- `).join("");
-}
+ list.innerHTML="";
+
+ filtered.forEach(e=>{
+
+  const status=(e.status || "draft").toLowerCase();
+
+  const card=document.createElement("div");
+  card.className="election";
+
+  const title=document.createElement("h4");
+  title.textContent=e.title || "Untitled Election";
+
+  const date=document.createElement("p");
+  date.textContent="Date: "+(e.date || "Not specified");
+
+  const statusLabel=document.createElement("span");
+  statusLabel.className="status "+status;
+  statusLabel.textContent=status.toUpperCase();
+
+  const button=document.createElement("button");
+  button.className="small gold";
+  button.textContent="MANAGE ELECTION";
+  button.onclick=()=>openElection(e.id);
+
+  card.append(title,date,statusLabel,button);
+  list.appendChild(card);
+
+ });
+
+};
 
 
-// DISPLAY POSITIONS
-function displayPositions(items){
+window.openElection=function(electionId){
 
- const container=document.getElementById("positionList");
+ selectedElection=elections.find(e=>e.id===electionId);
 
- if(items.length===0){
-  container.textContent="No positions have been added yet.";
-  return;
+ if(!selectedElection)return;
+
+ document.getElementById("electionDetails").classList.remove("hidden");
+ document.getElementById("positionsAndCandidates").classList.add("hidden");
+
+ document.getElementById("selectedElectionTitle").textContent=
+  selectedElection.title || "Election";
+
+ const status=(selectedElection.status || "draft").toLowerCase();
+
+ const statusElement=document.getElementById("selectedElectionStatus");
+ statusElement.textContent=status.toUpperCase();
+ statusElement.className="status "+status;
+
+ document.getElementById("selectedElectionDate").textContent=
+  selectedElection.date || "Not specified";
+
+ document.getElementById("electionDetails").scrollIntoView({
+  behavior:"smooth"
+ });
+
+};
+
+
+window.showCandidates=function(){
+
+ if(!selectedElection)return;
+
+ const results=document.getElementById("candidateResults");
+ results.innerHTML="";
+
+ const electionPositions=positions.filter(p=>
+  candidates.some(c=>
+   c.electionId===selectedElection.id &&
+   c.positionId===p.id
+  )
+ );
+
+ // Also include positions even if they have no candidates
+ const allElectionCandidates=candidates.filter(c=>
+  c.electionId===selectedElection.id
+ );
+
+ const usedPositionIds=new Set();
+
+ positions.forEach(position=>{
+
+  const matching=allElectionCandidates.filter(c=>
+   c.positionId===position.id
+  );
+
+  if(matching.length===0)return;
+
+  usedPositionIds.add(position.id);
+
+  const section=document.createElement("div");
+  section.className="candidate";
+
+  const heading=document.createElement("h4");
+  heading.textContent=position.name || "Position";
+
+  section.appendChild(heading);
+
+  matching.forEach(candidate=>{
+
+   const item=document.createElement("p");
+   item.textContent=
+    (candidate.name || candidate.candidateName || "Candidate")+
+    " | Admission: "+
+    (candidate.admissionNumber || candidate.candidateAdmission || "Not provided");
+
+   section.appendChild(item);
+
+  });
+
+  results.appendChild(section);
+
+ });
+
+ // Include candidates whose position is not found in Positions
+ const unmatched=allElectionCandidates.filter(c=>
+  !usedPositionIds.has(c.positionId)
+ );
+
+ unmatched.forEach(candidate=>{
+
+  const section=document.createElement("div");
+  section.className="candidate";
+
+  const heading=document.createElement("h4");
+  heading.textContent=candidate.positionName || "Other Position";
+
+  const item=document.createElement("p");
+  item.textContent=
+   (candidate.name || candidate.candidateName || "Candidate")+
+   " | Admission: "+
+   (candidate.admissionNumber || candidate.candidateAdmission || "Not provided");
+
+  section.append(heading,item);
+  results.appendChild(section);
+
+ });
+
+ if(results.children.length===0){
+  results.innerHTML="<p>No candidates have been registered for this election yet.</p>";
  }
 
- container.innerHTML=items.map(p=>`
-  <div class="item">
-   <h4>${escapeHtml(p.name)}</h4>
-   <p>${escapeHtml(p.description || "No description")}</p>
-  </div>
- `).join("");
-}
+ document.getElementById("positionsAndCandidates").classList.remove("hidden");
+
+};
 
 
-// DISPLAY CANDIDATES
-function displayCandidates(items){
-
- const container=document.getElementById("candidateList");
-
- if(items.length===0){
-  container.textContent="No candidates have been registered yet.";
-  return;
- }
-
- container.innerHTML=items.map(c=>`
-  <div class="item">
-   <h4>${escapeHtml(c.name)}</h4>
-   <p>Position: ${escapeHtml(c.positionName || "Not specified")}</p>
-   <p>Election: ${escapeHtml(c.electionTitle || "Not specified")}</p>
-  </div>
- `).join("");
-}
-
-
-// SAFE TEXT DISPLAY
-function escapeHtml(value){
-
- return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- }[char]));
-}
-
-
-// LOGOUT
-document.getElementById("logoutButton").addEventListener("click",async()=>{
+window.logout=async function(){
  await signOut(auth);
  location.reload();
-});
+};
 
 </script>
 
