@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .small{width:auto;padding:9px 14px}
 .hidden{display:none}
 .status{display:inline-block;padding:6px 11px;border-radius:15px;font-size:12px;background:#e9edf4;color:#25344a}
-.status.active,.status.open{background:#d9f5e4;color:#176534}
+.status.open{background:#d9f5e4;color:#176534}
 .status.closed{background:#fce1e1;color:#9b2525}
 .status.draft{background:#fff0c9;color:#795600}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
@@ -36,10 +36,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .election h4{margin:0 0 8px;color:#09254b}
 .candidate{background:#f4f6fa;border-radius:8px;padding:12px;margin:8px 0}
 .muted{color:#697586;font-size:13px}
-#message{padding:12px;border-radius:8px;margin:10px 0;display:none;overflow-wrap:anywhere}
-footer{background:#071a36;color:#e5c66e;text-align:center;padding:18px;margin-top:30px;font-size:13px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{flex:1;min-width:130px}
+#message{padding:12px;border-radius:8px;margin:10px 0;display:none;overflow-wrap:anywhere}
+footer{background:#071a36;color:#e5c66e;text-align:center;padding:18px;margin-top:30px;font-size:13px}
 </style>
 </head>
 
@@ -54,7 +54,6 @@ footer{background:#071a36;color:#e5c66e;text-align:center;padding:18px;margin-to
 
 <div id="message"></div>
 
-<!-- LOGIN -->
 <div class="card" id="loginSection">
 <h3>Teacher Login</h3>
 <p class="muted">Sign in using your registered teacher account.</p>
@@ -63,7 +62,6 @@ footer{background:#071a36;color:#e5c66e;text-align:center;padding:18px;margin-to
 <button id="loginBtn">LOGIN</button>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
 <div class="card">
@@ -135,8 +133,7 @@ collection,
 query,
 where,
 getDocs,
-updateDoc,
-serverTimestamp
+updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
@@ -153,7 +150,6 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-let currentTeacher=null;
 let currentSchoolId=null;
 let elections=[];
 let positions=[];
@@ -205,7 +201,7 @@ btn.textContent="LOGIN";
 });
 
 
-// AUTHENTICATION AND PROFILE VERIFICATION
+// VERIFY TEACHER
 onAuthStateChanged(auth,async(user)=>{
 
 if(!user){
@@ -234,7 +230,6 @@ if(!teacher.schoolId){
 throw new Error("No school is assigned to this teacher.");
 }
 
-currentTeacher=teacher;
 currentSchoolId=teacher.schoolId;
 
 
@@ -253,9 +248,7 @@ throw new Error("Active teacher record not found. Contact School Admin.");
 
 
 // Verify school
-const schoolSnap=await getDoc(
-doc(db,"Schools",currentSchoolId)
-);
+const schoolSnap=await getDoc(doc(db,"Schools",currentSchoolId));
 
 if(!schoolSnap.exists()){
 throw new Error("School record not found.");
@@ -409,7 +402,7 @@ behavior:"smooth"
 }
 
 
-// RENDER STATUS AND BUTTONS
+// STATUS AND BUTTONS
 function renderElectionStatus(){
 
 if(!selectedElection)return;
@@ -424,13 +417,13 @@ const openBtn=document.getElementById("openElectionBtn");
 const closeBtn=document.getElementById("closeElectionBtn");
 const notice=document.getElementById("electionNotice");
 
-openBtn.disabled=busy||status==="open";
+openBtn.disabled=busy||status==="open"||status==="closed";
 closeBtn.disabled=busy||status!=="open";
 
 if(status==="open"){
 notice.textContent="This election is currently open.";
 }else if(status==="closed"){
-notice.textContent="This election is closed.";
+notice.textContent="This election is closed. Contact School Admin if a new election is needed.";
 }else{
 notice.textContent="This election is currently in draft status.";
 }
@@ -438,19 +431,19 @@ notice.textContent="This election is currently in draft status.";
 }
 
 
-// OPEN ELECTION
+// OPEN BUTTON
 document.getElementById("openElectionBtn").addEventListener("click",()=>{
 changeElectionStatus("open");
 });
 
 
-// CLOSE ELECTION
+// CLOSE BUTTON
 document.getElementById("closeElectionBtn").addEventListener("click",()=>{
 changeElectionStatus("closed");
 });
 
 
-// CHANGE ELECTION STATUS
+// UPDATE ELECTION STATUS
 async function changeElectionStatus(newStatus){
 
 if(!selectedElection||busy)return;
@@ -467,11 +460,11 @@ hideMessage();
 
 try{
 
-// Recheck the teacher profile
 const user=auth.currentUser;
 
 if(!user)throw new Error("Please log in again.");
 
+// Verify teacher profile again
 const userSnap=await getDoc(doc(db,"Users",user.uid));
 
 if(!userSnap.exists())throw new Error("Teacher profile not found.");
@@ -487,7 +480,7 @@ throw new Error("You are not authorized to manage this election.");
 }
 
 
-// Recheck election document and school ownership
+// Recheck election ownership
 const electionRef=doc(db,"Elections",selectedElection.id);
 const freshSnap=await getDoc(electionRef);
 
@@ -500,21 +493,18 @@ throw new Error("You cannot manage another school's election.");
 }
 
 if(freshData.status==="closed"&&newStatus==="open"){
-throw new Error("This election is already closed. Ask School Admin to create or authorize another election.");
+throw new Error("A closed election cannot be reopened by a teacher.");
 }
 
-if(freshData.status==="open"&&newStatus==="closed"){
-// continue
-}else if(freshData.status==="open"&&newStatus==="open"){
-throw new Error("Election is already open.");
+if(freshData.status===newStatus){
+throw new Error("Election is already "+newStatus+".");
 }
 
 
-// Update only status and timestamp
+// IMPORTANT: Update status ONLY.
+// This matches the published Firestore Rules.
 await updateDoc(electionRef,{
-status:newStatus,
-statusUpdatedAt:serverTimestamp(),
-statusUpdatedBy:user.uid
+status:newStatus
 });
 
 selectedElection.status=newStatus;
@@ -528,9 +518,9 @@ renderElectionStatus();
 displayElections();
 
 showMessage(
-newStatus==="open"?
-"Election opened successfully.":
-"Election closed successfully."
+newStatus==="open"
+?"Election opened successfully."
+:"Election closed successfully."
 );
 
 }catch(error){
@@ -547,7 +537,7 @@ renderElectionStatus();
 }
 
 
-// DISPLAY POSITIONS AND CANDIDATES
+// POSITIONS AND CANDIDATES
 function renderCandidates(){
 
 const results=document.getElementById("candidateResults");
@@ -601,7 +591,7 @@ results.appendChild(section);
 });
 
 
-// Candidates with positions not found in Positions collection
+// Candidates whose position is not found
 electionCandidates.filter(c=>!used.has(c.positionId)).forEach(candidate=>{
 
 const section=document.createElement("div");
