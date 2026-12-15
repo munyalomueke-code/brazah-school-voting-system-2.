@@ -18,25 +18,21 @@ header{
  background:#071b3a;
  color:white;
  text-align:center;
- padding:25px 15px;
+ padding:24px 12px;
  border-bottom:4px solid #d5a52b;
 }
-.logo{font-size:25px;font-weight:bold;color:#e5b83f}
-header p{margin:7px 0 0}
-.container{
- max-width:450px;
- margin:35px auto;
- padding:15px;
-}
+.logo{font-size:26px;color:#e5b83f;font-weight:bold}
+.container{max-width:600px;margin:30px auto;padding:15px}
 .card{
  background:white;
- padding:25px;
+ padding:23px;
  border-radius:12px;
  box-shadow:0 4px 15px #00000012;
+ margin-bottom:18px;
 }
-h2{text-align:center;margin-top:0}
-label{display:block;margin:15px 0 7px;font-weight:bold}
-input,select{
+h2{text-align:center}
+label{display:block;font-weight:bold;margin:14px 0 7px}
+input{
  width:100%;
  padding:13px;
  border:1px solid #ccd3dd;
@@ -46,7 +42,7 @@ input,select{
 button{
  width:100%;
  padding:14px;
- margin-top:20px;
+ margin-top:18px;
  background:#d5a52b;
  color:#071b3a;
  border:0;
@@ -56,17 +52,17 @@ button{
  cursor:pointer;
 }
 button:disabled{opacity:.6}
-#message{
- margin-top:15px;
- text-align:center;
- font-weight:bold;
+#message{text-align:center;margin-top:15px;font-weight:bold}
+.election{
+ padding:15px;
+ border:1px solid #ddd;
+ border-radius:8px;
+ margin-top:12px;
 }
-footer{
- text-align:center;
- color:#657187;
- padding:20px;
- font-size:13px;
-}
+.election h3{margin:0 0 8px}
+.status{color:green;font-weight:bold}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#657187}
 </style>
 </head>
 
@@ -79,30 +75,36 @@ footer{
 </header>
 
 <div class="container">
- <div class="card">
-  <h2>Student Login</h2>
+
+ <div class="card" id="loginCard">
+  <h2>Student Verification</h2>
   <p style="text-align:center">
-   Enter your school details to continue.
+   Enter your school code and admission number.
   </p>
 
   <form id="loginForm">
-
    <label>School Code</label>
-   <input id="schoolCode" type="text"
-   placeholder="Enter school code" required>
+   <input id="schoolCode" required
+    placeholder="Enter school code">
 
    <label>Admission Number</label>
-   <input id="admissionNumber" type="text"
-   placeholder="Enter admission number" required>
+   <input id="admissionNumber" required
+    placeholder="Enter admission number">
 
-   <button type="submit" id="loginBtn">
-    Continue
+   <button id="verifyBtn" type="submit">
+    Verify Student
    </button>
-
   </form>
 
   <div id="message"></div>
  </div>
+
+ <div class="card hidden" id="electionCard">
+  <h2>Available Elections</h2>
+  <p id="schoolName"></p>
+  <div id="electionList"></div>
+ </div>
+
 </div>
 
 <footer>
@@ -118,7 +120,11 @@ from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
  getFirestore,
  doc,
- getDoc
+ getDoc,
+ collection,
+ query,
+ where,
+ getDocs
 }
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -136,67 +142,142 @@ const db=getFirestore(app);
 
 const form=document.getElementById("loginForm");
 const message=document.getElementById("message");
-const loginBtn=document.getElementById("loginBtn");
+const verifyBtn=document.getElementById("verifyBtn");
 
 form.addEventListener("submit",async(e)=>{
  e.preventDefault();
 
- const schoolCode=document.getElementById("schoolCode").value.trim();
- const admissionNumber=document.getElementById("admissionNumber").value.trim();
+ const code=document.getElementById("schoolCode").value.trim();
+ const admission=document.getElementById("admissionNumber").value.trim();
 
- message.textContent="Checking details...";
- loginBtn.disabled=true;
+ message.style.color="#17243a";
+ message.textContent="Checking school information...";
+ verifyBtn.disabled=true;
 
  try{
 
-  const codeRef=doc(db,"PublicSchoolCodes",schoolCode);
-  const codeSnap=await getDoc(codeRef);
+  // Check school code
+  const codeSnap=await getDoc(
+   doc(db,"PublicSchoolCodes",code)
+  );
 
   if(!codeSnap.exists() || codeSnap.data().active!==true){
-   throw new Error("School code is invalid or inactive.");
+   throw new Error("Invalid or inactive school code.");
   }
 
   const schoolId=codeSnap.data().schoolId;
 
   if(!schoolId){
-   throw new Error("School information is incomplete.");
+   throw new Error("School configuration is incomplete.");
   }
 
-  const schoolRef=doc(db,"Schools",schoolId);
-  const schoolSnap=await getDoc(schoolRef);
+  // Check school status
+  const schoolSnap=await getDoc(
+   doc(db,"Schools",schoolId)
+  );
 
-  if(!schoolSnap.exists() || schoolSnap.data().status!=="active"){
-   throw new Error("This school is not active.");
+  if(!schoolSnap.exists() ||
+     schoolSnap.data().status!=="active"){
+   throw new Error("School is not active.");
   }
 
-  const voterId=encodeURIComponent(schoolId+"_"+admissionNumber);
-  const voterRef=doc(db,"Voters",voterId);
-  const voterSnap=await getDoc(voterRef);
+  // IMPORTANT:
+  // Admission number is collected here but is NOT
+  // treated as proof of identity or voting permission.
+  // A secure student verification service is still required.
+
+  const voterId=encodeURIComponent(
+   schoolId+"_"+admission
+  );
+
+  message.textContent="Checking student registration...";
+
+  const voterSnap=await getDoc(
+   doc(db,"Voters",voterId)
+  );
 
   if(!voterSnap.exists()){
-   throw new Error("Admission number not registered.");
+   throw new Error("Admission number is not registered.");
   }
 
   const voter=voterSnap.data();
 
   if(voter.schoolId!==schoolId ||
-     voter.admissionNumber!==admissionNumber){
-   throw new Error("Student verification failed.");
+     voter.admissionNumber!==admission){
+   throw new Error("Student record does not match.");
   }
 
-  message.style.color="green";
-  message.textContent="Student record verified. Voting access is not yet enabled.";
+  document.getElementById("schoolName").textContent=
+   "School: "+schoolSnap.data().name;
+
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("electionCard").classList.remove("hidden");
+
+  message.textContent="";
+
+  await loadElections(schoolId);
 
  }catch(error){
 
   message.style.color="red";
-  message.textContent=error.message || "Unable to verify student.";
+  message.textContent=error.message ||
+   "Unable to verify student.";
 
  }finally{
-  loginBtn.disabled=false;
+  verifyBtn.disabled=false;
  }
 
 });
+
+async function loadElections(schoolId){
+
+ const list=document.getElementById("electionList");
+ list.innerHTML="Loading elections...";
+
+ try{
+
+  const q=query(
+   collection(db,"Elections"),
+   where("schoolId","==",schoolId),
+   where("status","==","open")
+  );
+
+  const snap=await getDocs(q);
+
+  list.innerHTML="";
+
+  if(snap.empty){
+   list.textContent="There are currently no open elections.";
+   return;
+  }
+
+  snap.forEach(item=>{
+   const election=item.data();
+
+   const div=document.createElement("div");
+   div.className="election";
+
+   const title=document.createElement("h3");
+   title.textContent=election.title || "School Election";
+
+   const status=document.createElement("p");
+   status.className="status";
+   status.textContent="OPEN";
+
+   const note=document.createElement("p");
+   note.textContent=
+    "Election details are available. Voting will be enabled after secure student verification is configured.";
+
+   div.append(title,status,note);
+   list.appendChild(div);
+  });
+
+ }catch(error){
+  list.textContent=
+   "Unable to load elections: "+error.message;
+ }
+
+}
 
 </script>
 </body>
