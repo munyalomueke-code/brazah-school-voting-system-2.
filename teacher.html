@@ -8,20 +8,18 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243a}
-header{background:#071b3b;color:#fff;padding:20px}
+header{background:#071b3b;color:white;padding:20px}
 header h2{margin:0;color:#f5c542}
-header p{margin:6px 0 0}
-.container{max-width:1000px;margin:25px auto;padding:15px}
-.card{background:#fff;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #00000012}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #00000012}
 input,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #ccd3df}
 button{background:#071b3b;color:white;border:0;font-weight:bold;cursor:pointer}
-button:hover{background:#123c70}
 .logout{background:#a32121;width:auto;padding:10px 18px}
 h3{color:#09264c}
-.item{padding:12px;border:1px solid #e0e5ed;border-radius:8px;margin:8px 0}
 .hidden{display:none}
-.notice{padding:12px;background:#fff4d2;border-radius:8px;margin:10px 0}
+.notice{padding:12px;background:#fff4d2;border-radius:8px}
 footer{text-align:center;padding:20px;color:#667085}
+#message{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -39,7 +37,7 @@ footer{text-align:center;padding:20px;color:#667085}
 <input id="email" type="email" placeholder="Teacher Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">LOGIN</button>
-<p id="loginMessage"></p>
+<p id="message"></p>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -48,28 +46,14 @@ footer{text-align:center;padding:20px;color:#667085}
 <button class="logout" id="logoutBtn">LOG OUT</button>
 <h3>Welcome, <span id="teacherName"></span></h3>
 <p>School: <strong id="schoolName"></strong></p>
+<p>Email: <strong id="teacherEmail"></strong></p>
 <p>Account: <strong id="teacherStatus">Active</strong></p>
 </div>
 
-<div class="card">
-<h3>School Elections</h3>
-<div id="electionList">Loading elections...</div>
-</div>
-
-<div class="card">
-<h3>Election Positions</h3>
-<div id="positionList">Loading positions...</div>
-</div>
-
-<div class="card">
-<h3>Candidates</h3>
-<div id="candidateList">Loading candidates...</div>
-</div>
-
 <div class="card notice">
-<strong>Important:</strong>
-Voting and vote counting are not enabled on this dashboard yet.
-Election results remain unavailable until a secure voting system is implemented.
+<strong>Teacher account verified.</strong>
+<p>Your teacher profile has been found successfully.</p>
+<p>School election information will be enabled after the school-specific access permissions are configured.</p>
 </div>
 
 </div>
@@ -81,17 +65,23 @@ Be Bold. Be You.
 </footer>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
- getAuth, signInWithEmailAndPassword, signOut,
+ getAuth,
+ signInWithEmailAndPassword,
+ signOut,
  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
- getFirestore, doc, getDoc, collection, query,
- where, getDocs
+ getFirestore,
+ collection,
+ query,
+ where,
+ getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -110,140 +100,92 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 $("loginBtn").addEventListener("click",async()=>{
+
  const email=$("email").value.trim();
  const password=$("password").value;
 
  if(!email||!password){
-  $("loginMessage").textContent="Enter email and password.";
+  $("message").textContent="Enter email and password.";
   return;
  }
 
  $("loginBtn").disabled=true;
- $("loginMessage").textContent="Logging in...";
+ $("message").textContent="Logging in...";
 
  try{
   await signInWithEmailAndPassword(auth,email,password);
  }catch(error){
-  $("loginMessage").textContent="Login failed: "+error.message;
+  $("message").textContent="Login failed: "+error.message;
  }
+
  $("loginBtn").disabled=false;
 });
 
 onAuthStateChanged(auth,async user=>{
+
  if(!user){
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
   return;
  }
 
+ $("message").textContent="Checking teacher account...";
+
  try{
+
   const teacherQuery=query(
    collection(db,"Teachers"),
    where("uid","==",user.uid),
-   where("schoolId","!=",null)
+   where("active","==",true)
   );
 
   const teacherSnapshot=await getDocs(teacherQuery);
 
   if(teacherSnapshot.empty){
-   throw new Error("Teacher profile not found. Contact your School Admin.");
+   throw new Error(
+    "Active teacher profile not found. Contact your School Admin."
+   );
   }
 
-  const teacherDoc=teacherSnapshot.docs[0];
-  const teacher=teacherDoc.data();
+  if(teacherSnapshot.size!==1){
+   throw new Error(
+    "More than one teacher profile was found. Contact your School Admin."
+   );
+  }
+
+  const teacher=teacherSnapshot.docs[0].data();
 
   if(teacher.active!==true){
-   throw new Error("Your teacher account is inactive. Contact your School Admin.");
+   throw new Error("Teacher account is inactive.");
   }
 
   if(!teacher.schoolId){
    throw new Error("School information is missing.");
   }
 
-  const schoolRef=doc(db,"Schools",teacher.schoolId);
-  const schoolSnap=await getDoc(schoolRef);
-
-  if(!schoolSnap.exists()||schoolSnap.data().status!=="active"){
-   throw new Error("Your school is not active.");
-  }
-
   $("teacherName").textContent=teacher.name||"Teacher";
-  $("schoolName").textContent=teacher.schoolName||schoolSnap.data().name||"School";
+  $("schoolName").textContent=teacher.schoolName||"School";
+  $("teacherEmail").textContent=teacher.email||user.email||"";
   $("teacherStatus").textContent="Active";
 
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 
-  await loadSchoolData(teacher.schoolId);
-
  }catch(error){
-  $("loginMessage").textContent=error.message;
+
+  $("message").textContent=error.message;
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
+
   await signOut(auth);
  }
+
 });
-
-async function loadSchoolData(schoolId){
-
- await loadCollection("Elections",schoolId,"electionList",
-  data=>`<strong>${escapeHTML(data.title||"Untitled Election")}</strong>
-  <p>Status: ${escapeHTML(data.status||"Not set")}</p>
-  <p>Date: ${escapeHTML(data.date||"Not set")}</p>`);
-
- await loadCollection("Positions",schoolId,"positionList",
-  data=>`<strong>${escapeHTML(data.name||"Unnamed Position")}</strong>
-  <p>${escapeHTML(data.description||"")}</p>`);
-
- await loadCollection("Candidates",schoolId,"candidateList",
-  data=>`<strong>${escapeHTML(data.name||"Unnamed Candidate")}</strong>
-  <p>Position: ${escapeHTML(data.positionName||"Not set")}</p>
-  <p>Election: ${escapeHTML(data.electionTitle||"Not set")}</p>`);
-}
-
-async function loadCollection(collectionName,schoolId,elementId,render){
- const output=$(elementId);
- output.textContent="Loading...";
-
- try{
-  const q=query(
-   collection(db,collectionName),
-   where("schoolId","==",schoolId)
-  );
-
-  const snapshot=await getDocs(q);
-  output.innerHTML="";
-
-  if(snapshot.empty){
-   output.textContent="No records available.";
-   return;
-  }
-
-  snapshot.forEach(item=>{
-   const div=document.createElement("div");
-   div.className="item";
-   div.innerHTML=render(item.data());
-   output.appendChild(div);
-  });
-
- }catch(error){
-  output.textContent="Unable to load records: "+error.message;
- }
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- }[char]));
-}
 
 $("logoutBtn").addEventListener("click",async()=>{
  await signOut(auth);
 });
+
 </script>
 </body>
 </html>
