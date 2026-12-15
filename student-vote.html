@@ -5,62 +5,123 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Voting | BRAZAH</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f4f8;color:#17243a}
-header{background:#071b3a;color:white;text-align:center;padding:24px 12px;border-bottom:4px solid #d5a52b}
-.logo{font-size:26px;color:#e5b83f;font-weight:bold}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f4f8;
+ color:#17243a;
+}
+header{
+ background:#071b3a;
+ color:white;
+ text-align:center;
+ padding:24px 12px;
+ border-bottom:4px solid #d5a52b;
+}
+.logo{font-size:27px;color:#e5b83f;font-weight:bold}
 .container{max-width:600px;margin:30px auto;padding:15px}
-.card{background:white;padding:23px;border-radius:12px;box-shadow:0 4px 15px #00000012}
+.card{
+ background:white;
+ padding:23px;
+ border-radius:12px;
+ box-shadow:0 4px 15px #00000012;
+ margin-bottom:18px;
+}
 h2{text-align:center}
 label{display:block;font-weight:bold;margin:14px 0 7px}
-input{width:100%;padding:13px;border:1px solid #ccd3dd;border-radius:7px;font-size:16px}
-button{width:100%;padding:14px;margin-top:18px;background:#d5a52b;color:#071b3a;border:0;border-radius:7px;font-size:16px;font-weight:bold}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd3dd;
+ border-radius:7px;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:18px;
+ background:#d5a52b;
+ color:#071b3a;
+ border:0;
+ border-radius:7px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
 button:disabled{opacity:.6}
 #message{text-align:center;margin-top:15px;font-weight:bold}
-.election{padding:15px;border:1px solid #ddd;border-radius:8px;margin-top:12px}
+.election{
+ padding:15px;
+ border:1px solid #ddd;
+ border-radius:8px;
+ margin-top:12px;
+}
 .status{color:green;font-weight:bold}
 .hidden{display:none}
 footer{text-align:center;padding:20px;color:#657187}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">♛ BRAZAH</div>
-<h2>BRAZAH SCHOOL VOTING SYSTEM 2</h2>
-<p>Student Voting Portal</p>
+ <div class="logo">♛ BRAZAH</div>
+ <h2>BRAZAH SCHOOL VOTING SYSTEM 2</h2>
+ <p>Student Voting Portal</p>
 </header>
 
 <div class="container">
-<div class="card" id="loginCard">
-<h2>Student Verification</h2>
-<p style="text-align:center">Enter your school code and admission number.</p>
-<form id="loginForm">
-<label>School Code</label>
-<input id="schoolCode" required placeholder="Enter school code">
-<label>Admission Number</label>
-<input id="admissionNumber" required placeholder="Enter admission number">
-<button id="verifyBtn">Verify Student</button>
-</form>
-<div id="message"></div>
+
+ <div class="card" id="loginCard">
+  <h2>Student Verification</h2>
+  <p style="text-align:center">
+   Enter your school code and admission number.
+  </p>
+
+  <form id="loginForm">
+   <label>School Code</label>
+   <input id="schoolCode" required placeholder="Enter school code">
+
+   <label>Admission Number</label>
+   <input id="admissionNumber" required placeholder="Enter admission number">
+
+   <button id="verifyBtn" type="submit">Verify Student</button>
+  </form>
+
+  <div id="message"></div>
+ </div>
+
+ <div class="card hidden" id="electionCard">
+  <h2>Available Elections</h2>
+  <p id="schoolName"></p>
+  <div id="electionList"></div>
+ </div>
+
 </div>
 
-<div class="card hidden" id="electionCard">
-<h2>Available Elections</h2>
-<p id="schoolName"></p>
-<div id="electionList"></div>
-</div>
-</div>
-
-<footer><strong>BRAZAH BRANDING</strong><br>Be Bold. Be You.</footer>
+<footer>
+ <strong>BRAZAH BRANDING</strong><br>
+ Be Bold. Be You.
+</footer>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
- getFirestore,doc,getDoc,collection,query,where,getDocs
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+ getFirestore,
+ doc,
+ getDoc,
+ collection,
+ query,
+ where,
+ getDocs
+}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
@@ -74,95 +135,70 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
 
-const form=document.getElementById("loginForm");
-const message=document.getElementById("message");
-const button=document.getElementById("verifyBtn");
+const $=id=>document.getElementById(id);
 
-form.addEventListener("submit",async e=>{
+$("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- const code=document.getElementById("schoolCode").value.trim();
- const admission=document.getElementById("admissionNumber").value.trim();
+ const code=$("schoolCode").value.trim();
+ const admission=$("admissionNumber").value.trim();
 
- button.disabled=true;
- message.style.color="#17243a";
- message.textContent="Checking school code...";
-
- try{
-  const codeSnap=await getDoc(doc(db,"PublicSchoolCodes",code));
-
-  if(!codeSnap.exists() || codeSnap.data().active!==true){
-   throw new Error("Invalid or inactive school code.");
-  }
-
-  const schoolId=codeSnap.data().schoolId;
-  if(!schoolId) throw new Error("School configuration is incomplete.");
-
-  message.textContent="Checking school status...";
-
-  // PublicSchoolCodes is the public lookup.
-  // Do not expose private Schools or Voters records to anonymous users.
-  const schoolName=codeSnap.data().schoolName || "Registered School";
-
-  message.style.color="#b77900";
-  message.textContent=
-   "School code found. Student identity verification requires a secure verification service. Admission number alone is not proof of identity.";
-
-  document.getElementById("schoolName").textContent="School: "+schoolName;
-  document.getElementById("loginCard").classList.add("hidden");
-  document.getElementById("electionCard").classList.remove("hidden");
-
-  await loadElections(schoolId);
-
- }catch(error){
-  message.style.color="red";
-  message.textContent=error.message;
- }finally{
-  button.disabled=false;
- }
-});
-
-async function loadElections(schoolId){
- const list=document.getElementById("electionList");
- list.textContent="Loading elections...";
+ $("verifyBtn").disabled=true;
+ $("message").style.color="#17243a";
+ $("message").textContent="Checking school code...";
 
  try{
-  const q=query(
-   collection(db,"Elections"),
-   where("schoolId","==",schoolId),
-   where("status","==","open")
+
+  // Step 1: Check public school code
+  const codeSnap=await getDoc(
+   doc(db,"PublicSchoolCodes",code)
   );
 
-  const snap=await getDocs(q);
-  list.innerHTML="";
-
-  if(snap.empty){
-   list.textContent="There are currently no open elections.";
-   return;
+  if(!codeSnap.exists()){
+   throw new Error("School code not found.");
   }
 
-  snap.forEach(item=>{
-   const election=item.data();
-   const div=document.createElement("div");
-   div.className="election";
+  const codeData=codeSnap.data();
 
-   const title=document.createElement("h3");
-   title.textContent=election.title || "School Election";
+  if(codeData.active!==true){
+   throw new Error("This school code is inactive.");
+  }
 
-   const status=document.createElement("p");
-   status.className="status";
-   status.textContent="OPEN";
+  const schoolId=codeData.schoolId;
 
-   const note=document.createElement("p");
-   note.textContent="Student voting is not yet enabled. Secure identity verification must be configured first.";
+  if(!schoolId){
+   throw new Error("School setup is incomplete.");
+  }
 
-   div.append(title,status,note);
-   list.appendChild(div);
-  });
+  // Step 2: Verify admission number format
+  if(!admission){
+   throw new Error("Enter admission number.");
+  }
+
+  // Step 3: Do not expose private Voters or Schools records.
+  // A trusted verification service is required to confirm
+  // that this admission number belongs to an eligible student.
+
+  $("message").style.color="#9a6700";
+  $("message").textContent=
+   "School code accepted. Student verification service is not yet connected. Please contact your school administrator.";
+
+  // Do not display elections as if student verification succeeded.
+  $("loginCard").classList.remove("hidden");
+  $("electionCard").classList.add("hidden");
+
  }catch(error){
-  list.textContent="Unable to load elections: "+error.message;
+
+  $("message").style.color="red";
+  $("message").textContent=error.message ||
+   "Verification failed.";
+
+ }finally{
+  $("verifyBtn").disabled=false;
  }
-}
+
+});
+
 </script>
 </body>
 </html>
