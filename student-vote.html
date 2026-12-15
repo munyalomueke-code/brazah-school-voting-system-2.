@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Voting | BRAZAH</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f4f8;
+ color:#17243a;
+}
+header{
+ background:#071b3a;
+ color:white;
+ text-align:center;
+ padding:25px 15px;
+ border-bottom:4px solid #d5a52b;
+}
+.logo{font-size:25px;font-weight:bold;color:#e5b83f}
+header p{margin:7px 0 0}
+.container{
+ max-width:450px;
+ margin:35px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:25px;
+ border-radius:12px;
+ box-shadow:0 4px 15px #00000012;
+}
+h2{text-align:center;margin-top:0}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,select{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd3dd;
+ border-radius:7px;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:20px;
+ background:#d5a52b;
+ color:#071b3a;
+ border:0;
+ border-radius:7px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6}
+#message{
+ margin-top:15px;
+ text-align:center;
+ font-weight:bold;
+}
+footer{
+ text-align:center;
+ color:#657187;
+ padding:20px;
+ font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">♛ BRAZAH</div>
+ <h2>BRAZAH SCHOOL VOTING SYSTEM 2</h2>
+ <p>Student Voting Portal</p>
+</header>
+
+<div class="container">
+ <div class="card">
+  <h2>Student Login</h2>
+  <p style="text-align:center">
+   Enter your school details to continue.
+  </p>
+
+  <form id="loginForm">
+
+   <label>School Code</label>
+   <input id="schoolCode" type="text"
+   placeholder="Enter school code" required>
+
+   <label>Admission Number</label>
+   <input id="admissionNumber" type="text"
+   placeholder="Enter admission number" required>
+
+   <button type="submit" id="loginBtn">
+    Continue
+   </button>
+
+  </form>
+
+  <div id="message"></div>
+ </div>
+</div>
+
+<footer>
+ <strong>BRAZAH BRANDING</strong><br>
+ Be Bold. Be You.
+</footer>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+ getFirestore,
+ doc,
+ getDoc
+}
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+ authDomain:"brazah-school-voting-system-2.firebaseapp.com",
+ projectId:"brazah-school-voting-system-2",
+ storageBucket:"brazah-school-voting-system-2.firebasestorage.app",
+ messagingSenderId:"463323547257",
+ appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const loginBtn=document.getElementById("loginBtn");
+
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
+
+ const schoolCode=document.getElementById("schoolCode").value.trim();
+ const admissionNumber=document.getElementById("admissionNumber").value.trim();
+
+ message.textContent="Checking details...";
+ loginBtn.disabled=true;
+
+ try{
+
+  const codeRef=doc(db,"PublicSchoolCodes",schoolCode);
+  const codeSnap=await getDoc(codeRef);
+
+  if(!codeSnap.exists() || codeSnap.data().active!==true){
+   throw new Error("School code is invalid or inactive.");
+  }
+
+  const schoolId=codeSnap.data().schoolId;
+
+  if(!schoolId){
+   throw new Error("School information is incomplete.");
+  }
+
+  const schoolRef=doc(db,"Schools",schoolId);
+  const schoolSnap=await getDoc(schoolRef);
+
+  if(!schoolSnap.exists() || schoolSnap.data().status!=="active"){
+   throw new Error("This school is not active.");
+  }
+
+  const voterId=encodeURIComponent(schoolId+"_"+admissionNumber);
+  const voterRef=doc(db,"Voters",voterId);
+  const voterSnap=await getDoc(voterRef);
+
+  if(!voterSnap.exists()){
+   throw new Error("Admission number not registered.");
+  }
+
+  const voter=voterSnap.data();
+
+  if(voter.schoolId!==schoolId ||
+     voter.admissionNumber!==admissionNumber){
+   throw new Error("Student verification failed.");
+  }
+
+  message.style.color="green";
+  message.textContent="Student record verified. Voting access is not yet enabled.";
+
+ }catch(error){
+
+  message.style.color="red";
+  message.textContent=error.message || "Unable to verify student.";
+
+ }finally{
+  loginBtn.disabled=false;
+ }
+
+});
+
+</script>
+</body>
+</html>
