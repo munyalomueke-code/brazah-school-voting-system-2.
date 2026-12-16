@@ -3,17 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BRAZAH School Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Admin Dashboard | BRAZAH</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f4f8;color:#172033}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4f8;color:#172033}
 header{background:#101d3a;color:white;padding:18px}
-header h2{color:#e9bd55;margin:0}
+header h2{margin:0;color:#e9bd55}
 .container{max-width:1100px;margin:auto;padding:15px}
 .card{background:white;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
-input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd2dc;border-radius:7px}
-button{padding:11px 15px;border:0;border-radius:7px;background:#14264a;color:white;margin:4px;cursor:pointer}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd2dc;border-radius:7px;font-size:15px}
+button{padding:11px 15px;border:0;border-radius:7px;background:#14264a;color:white;cursor:pointer;margin:4px}
 .gold{background:#d7a934;color:#101d3a}
 .red{background:#b42318}
 .green{background:#16834a}
@@ -25,7 +25,7 @@ nav button{flex:1;min-width:100px}
 .message{padding:10px;background:#f0f2f6;border-radius:6px;overflow-wrap:anywhere}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:500px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #ddd}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd}
 footer{text-align:center;padding:20px;color:#666}
 </style>
 </head>
@@ -62,7 +62,7 @@ footer{text-align:center;padding:20px;color:#666}
 <button onclick="showTab('teachers')">Teachers</button>
 </nav>
 
-<div id="elections" class="section active">
+<section id="elections" class="section active">
 <div class="card">
 <h3>Create Election</h3>
 <input id="electionTitle" placeholder="Election Title">
@@ -79,9 +79,9 @@ footer{text-align:center;padding:20px;color:#666}
 </table>
 </div>
 </div>
-</div>
+</section>
 
-<div id="positions" class="section">
+<section id="positions" class="section">
 <div class="card">
 <h3>Add Position</h3>
 <select id="positionElection"></select>
@@ -98,9 +98,9 @@ footer{text-align:center;padding:20px;color:#666}
 </table>
 </div>
 </div>
-</div>
+</section>
 
-<div id="candidates" class="section">
+<section id="candidates" class="section">
 <div class="card">
 <h3>Register Candidate</h3>
 <select id="candidateElection"></select>
@@ -119,19 +119,20 @@ footer{text-align:center;padding:20px;color:#666}
 </table>
 </div>
 </div>
-</div>
+</section>
 
-<div id="voters" class="section">
+<section id="voters" class="section">
 <div class="card">
 <h3>Register Student Voter</h3>
-<p>Use a unique Admission Number and an initial PIN of at least 8 digits.</p>
+<p>Create an initial PIN of at least 8 digits. Give it privately to the student.</p>
 <input id="voterName" placeholder="Student Full Name">
 <input id="admissionNumber" placeholder="Admission Number">
 <input id="className" placeholder="Class">
-<input id="studentPin" type="password" inputmode="numeric" placeholder="Initial PIN (8 or more digits)">
+<input id="studentPin" type="password" inputmode="numeric" placeholder="Initial PIN (8+ digits)">
 <button class="gold" onclick="registerStudent()">Register Student</button>
 <p id="voterMessage" class="message"></p>
 </div>
+
 <div class="card">
 <h3>Registered Students</h3>
 <input id="studentSearch" placeholder="Search students" oninput="renderStudents()">
@@ -142,9 +143,9 @@ footer{text-align:center;padding:20px;color:#666}
 </table>
 </div>
 </div>
-</div>
+</section>
 
-<div id="teachers" class="section">
+<section id="teachers" class="section">
 <div class="card">
 <h3>Register Teacher</h3>
 <input id="teacherName" placeholder="Teacher Full Name">
@@ -162,7 +163,7 @@ footer{text-align:center;padding:20px;color:#666}
 </table>
 </div>
 </div>
-</div>
+</section>
 
 </div>
 </div>
@@ -173,7 +174,6 @@ Be Bold. Be You.
 </footer>
 
 <script type="module">
-
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
@@ -218,9 +218,7 @@ let teachers=[];
 
 const $=id=>document.getElementById(id);
 
-function message(id,text){
- $(id).textContent=text;
-}
+function message(id,text){$(id).textContent=text;}
 
 function safe(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
@@ -241,35 +239,30 @@ window.login=async function(){
   );
 
   const profile=await getDoc(doc(db,"Users",result.user.uid));
-
-  if(!profile.exists())throw new Error("School Admin profile not found.");
+  if(!profile.exists())throw new Error("Admin profile not found.");
 
   const data=profile.data();
-
   if(data.role!=="schoolAdmin"||data.active!==true||!data.schoolId){
    await signOut(auth);
-   throw new Error("School Admin account is not active or is incomplete.");
+   throw new Error("School Admin account is inactive or incomplete.");
   }
 
   schoolId=data.schoolId;
   adminName=data.name||"School Admin";
 
   const school=await getDoc(doc(db,"Schools",schoolId));
-
   if(!school.exists()||school.data().status!=="active"){
    await signOut(auth);
    throw new Error("School is not active.");
   }
 
   schoolName=school.data().name||"School";
-
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("schoolTitle").textContent=schoolName+" Dashboard";
   $("adminTitle").textContent="Welcome, "+adminName;
 
   await loadAll();
-
  }catch(e){message("loginMessage",e.message);}
 };
 
@@ -295,7 +288,6 @@ window.createElection=async function(){
   await addDoc(collection(db,"Elections"),{
    title,date,schoolId,status:"draft",createdAt:serverTimestamp()
   });
-
   $("electionTitle").value="";
   $("electionDate").value="";
   message("electionMessage","Election created successfully.");
@@ -314,9 +306,9 @@ async function loadElections(){
  <button class="red" onclick="changeElection('${e.id}','closed')">Close</button>
  </td></tr>`).join("");
 
- const options=elections.map(e=>`<option value="${e.id}">${safe(e.title)}</option>`).join("");
- $("positionElection").innerHTML=options;
- $("candidateElection").innerHTML=options;
+ const opts=elections.map(e=>`<option value="${e.id}">${safe(e.title)}</option>`).join("");
+ $("positionElection").innerHTML=opts;
+ $("candidateElection").innerHTML=opts;
 }
 
 window.changeElection=async function(id,status){
@@ -335,7 +327,6 @@ window.addPosition=async function(){
   await addDoc(collection(db,"Positions"),{
    name,electionId,schoolId,createdAt:serverTimestamp()
   });
-
   $("positionName").value="";
   message("positionMessage","Position added.");
   await loadPositions();
@@ -371,10 +362,9 @@ window.addCandidate=async function(){
   const name=$("candidateName").value.trim();
   const admission=$("candidateAdmission").value.trim();
 
+  const position=positions.find(p=>p.id===positionId);
   if(!electionId||!positionId||!name||!admission)
    throw new Error("Fill in all candidate fields.");
-
-  const position=positions.find(p=>p.id===positionId);
   if(!position||position.electionId!==electionId)
    throw new Error("Select a position belonging to this election.");
 
@@ -382,7 +372,6 @@ window.addCandidate=async function(){
    name,admissionNumber:admission,electionId,
    positionId,schoolId,createdAt:serverTimestamp()
   });
-
   $("candidateName").value="";
   $("candidateAdmission").value="";
   message("candidateMessage","Candidate registered.");
@@ -411,12 +400,16 @@ window.removeCandidate=async function(id){
 
 async function makeStudentEmail(id,admission){
  const value=id+"_"+admission;
- const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
- const hex=Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
+ const hash=await crypto.subtle.digest(
+  "SHA-256",new TextEncoder().encode(value)
+ );
+ const hex=Array.from(new Uint8Array(hash))
+  .map(b=>b.toString(16).padStart(2,"0")).join("");
  return "s-"+hex+"@students.brazah.invalid";
 }
 
 window.registerStudent=async function(){
+ let uid=null;
  let accountCreated=false;
 
  try{
@@ -427,29 +420,31 @@ window.registerStudent=async function(){
 
   if(!name||!admission||!className||!pin)
    throw new Error("Fill in all student fields.");
-
   if(!/^\d{8,}$/.test(pin))
    throw new Error("PIN must have at least 8 digits.");
 
   const voterId=encodeURIComponent(schoolId+"_"+admission);
   const voterRef=doc(db,"Voters",voterId);
+  const accessRef=doc(db,"StudentAccess", "pending_"+voterId);
 
   const existing=await getDoc(voterRef);
   if(existing.exists())throw new Error("Admission Number already registered.");
 
   const email=await makeStudentEmail(schoolId,admission);
-
   const credential=await createUserWithEmailAndPassword(studentAuth,email,pin);
+  uid=credential.user.uid;
   accountCreated=true;
 
   await setDoc(voterRef,{
-   name,
-   admissionNumber:admission,
-   className,
-   schoolId,
-   authUid:credential.user.uid,
-   active:true,
+   name,admissionNumber:admission,className,
+   schoolId,authUid:uid,active:true,
    createdAt:serverTimestamp()
+  });
+
+  await setDoc(doc(db,"StudentAccess",uid),{
+   authUid:uid,schoolId,voterId,
+   admissionNumber:admission,
+   active:true,createdAt:serverTimestamp()
   });
 
   await signOut(studentAuth);
@@ -459,14 +454,13 @@ window.registerStudent=async function(){
   $("admissionNumber").value="";
   $("className").value="";
   $("studentPin").value="";
-
   message("voterMessage","Student registered successfully.");
   await loadVoters();
 
  }catch(e){
+  try{await signOut(studentAuth);}catch(ignore){}
   if(accountCreated){
-   try{await signOut(studentAuth);}catch(ignore){}
-   message("voterMessage","Firebase account was created, but saving the student record failed. Do not register the same admission again until the account is checked. Error: "+e.message);
+   message("voterMessage","Account was created but saving its records failed. Do not retry this admission yet. Error: "+e.message);
   }else{
    message("voterMessage","Registration failed: "+e.message);
   }
@@ -494,6 +488,7 @@ window.renderStudents=function(){
 };
 
 window.registerTeacher=async function(){
+ let created=false;
  try{
   const name=$("teacherName").value.trim();
   const email=$("teacherEmail").value.trim();
@@ -503,11 +498,12 @@ window.registerTeacher=async function(){
    throw new Error("Enter name, email and password of at least 6 characters.");
 
   const result=await createUserWithEmailAndPassword(teacherAuth,email,password);
+  created=true;
   const uid=result.user.uid;
 
   await setDoc(doc(db,"Users",uid),{
-   name,email,role:"teacher",active:true,schoolId,
-   createdAt:serverTimestamp()
+   name,email,role:"teacher",active:true,
+   schoolId,createdAt:serverTimestamp()
   });
 
   await addDoc(collection(db,"Teachers"),{
@@ -516,17 +512,19 @@ window.registerTeacher=async function(){
   });
 
   await signOut(teacherAuth);
+  created=false;
 
   $("teacherName").value="";
   $("teacherEmail").value="";
   $("teacherPassword").value="";
-
   message("teacherMessage","Teacher registered successfully.");
   await loadTeachers();
 
  }catch(e){
   try{await signOut(teacherAuth);}catch(ignore){}
-  message("teacherMessage","Registration failed: "+e.message);
+  message("teacherMessage",created?
+   "Teacher account was created but saving its records failed. Check before retrying. "+e.message:
+   "Registration failed: "+e.message);
  }
 };
 
