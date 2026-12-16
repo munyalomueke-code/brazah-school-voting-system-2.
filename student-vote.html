@@ -8,20 +8,32 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#f2f4f8;
  color:#172033;
 }
+
 header{
  background:#101d3a;
  color:white;
  padding:20px;
  text-align:center;
 }
-header h2{color:#e9bd55;margin:0}
-.container{max-width:850px;margin:auto;padding:15px}
+
+header h2{
+ color:#e9bd55;
+ margin:0;
+}
+
+.container{
+ max-width:850px;
+ margin:auto;
+ padding:15px;
+}
+
 .card{
  background:white;
  padding:18px;
@@ -29,6 +41,7 @@ header h2{color:#e9bd55;margin:0}
  margin-bottom:15px;
  box-shadow:0 2px 8px #0001;
 }
+
 input,select{
  width:100%;
  padding:13px;
@@ -37,6 +50,7 @@ input,select{
  border-radius:7px;
  font-size:16px;
 }
+
 button{
  padding:12px 16px;
  border:0;
@@ -46,11 +60,29 @@ button{
  cursor:pointer;
  font-weight:bold;
 }
-.gold{background:#d7a934;color:#101d3a}
-.green{background:#16834a}
-.red{background:#b42318}
-button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.gold{
+ background:#d7a934;
+ color:#101d3a;
+}
+
+.green{
+ background:#16834a;
+}
+
+.red{
+ background:#b42318;
+}
+
+.hidden{
+ display:none;
+}
+
 .message{
  padding:12px;
  background:#f0f2f6;
@@ -58,12 +90,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
  margin-top:10px;
  overflow-wrap:anywhere;
 }
+
 .position{
  border:1px solid #ddd;
  padding:15px;
  border-radius:9px;
  margin:12px 0;
 }
+
 .candidate{
  border:1px solid #ddd;
  padding:12px;
@@ -72,15 +106,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
  display:flex;
  align-items:center;
  gap:10px;
+ cursor:pointer;
 }
+
 .candidate input{
  width:auto;
  margin:0;
 }
+
 .status{
  color:#16834a;
  font-weight:bold;
 }
+
+.error{
+ color:#b42318;
+}
+
 footer{
  text-align:center;
  padding:20px;
@@ -107,18 +149,24 @@ footer{
 
 <input id="schoolCode" placeholder="School Code">
 
-<input id="admissionNumber" placeholder="Admission Number">
+<input id="admissionNumber"
+ placeholder="Admission Number">
 
-<input id="studentPin" type="password"
-inputmode="numeric" placeholder="Student PIN">
+<input id="studentPin"
+ type="password"
+ inputmode="numeric"
+ placeholder="Student PIN">
 
-<button class="gold" id="loginButton" onclick="studentLogin()">
+<button class="gold" id="loginButton">
 LOGIN
 </button>
 
-<p id="loginMessage" class="message"></p>
+<p id="loginMessage" class="message">
+Enter your login details.
+</p>
 
 </div>
+
 
 <!-- DASHBOARD -->
 
@@ -130,9 +178,12 @@ LOGIN
 
 <p id="schoolDisplay"></p>
 
-<button class="red" onclick="studentLogout()">LOGOUT</button>
+<button class="red" id="logoutButton">
+LOGOUT
+</button>
 
 </div>
+
 
 <div class="card">
 
@@ -152,6 +203,7 @@ Loading elections...
 
 </div>
 
+
 <footer>
 <strong>BRAZAH BRANDING</strong><br>
 Be Bold. Be You.
@@ -160,15 +212,15 @@ Be Bold. Be You.
 
 <script type="module">
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+ initializeApp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
  getAuth,
  signInWithEmailAndPassword,
  signOut
-}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
  getFirestore,
@@ -180,49 +232,79 @@ import {
  where,
  setDoc,
  serverTimestamp
-}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+// =====================================
+// FIREBASE CONFIGURATION
+// =====================================
 
 const firebaseConfig={
+
  apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
+
  authDomain:"brazah-school-voting-system-2.firebaseapp.com",
+
  projectId:"brazah-school-voting-system-2",
+
  storageBucket:"brazah-school-voting-system-2.firebasestorage.app",
+
  messagingSenderId:"463323547257",
+
  appId:"1:463323547257:web:1be3f5755a649dc173b6a8"
+
 };
 
+
 const app=initializeApp(firebaseConfig);
+
 const auth=getAuth(app);
+
 const db=getFirestore(app);
+
+
+// =====================================
+// GLOBAL VARIABLES
+// =====================================
 
 let schoolId="";
 let schoolName="";
 let admission="";
 let voterId="";
 let studentUid="";
+
 let elections=[];
 let positions=[];
 let candidates=[];
+
 let selectedElection=null;
+
 let submittedPositions=new Set();
 
 const $=id=>document.getElementById(id);
 
-function showMessage(id,text){
- $(id).textContent=text;
-}
 
-function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
+// =====================================
+// SAFE HTML
+// =====================================
+
+function safe(value){
+
+ return String(value??"").replace(/[&<>"']/g,c=>({
+
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+
  })[c]);
+
 }
 
 
 // =====================================
-// GENERATE STUDENT EMAIL
+// STUDENT EMAIL GENERATOR
 // =====================================
 
 async function makeStudentEmail(id,admissionNumber){
@@ -230,15 +312,21 @@ async function makeStudentEmail(id,admissionNumber){
  const value=id+"_"+admissionNumber;
 
  const hash=await crypto.subtle.digest(
+
   "SHA-256",
+
   new TextEncoder().encode(value)
+
  );
 
  const hex=Array.from(new Uint8Array(hash))
- .map(b=>b.toString(16).padStart(2,"0"))
- .join("");
+
+  .map(b=>b.toString(16).padStart(2,"0"))
+
+  .join("");
 
  return "s-"+hex+"@students.brazah.invalid";
+
 }
 
 
@@ -246,137 +334,245 @@ async function makeStudentEmail(id,admissionNumber){
 // STUDENT LOGIN
 // =====================================
 
-window.studentLogin=async function(){
+async function studentLogin(){
 
  const button=$("loginButton");
 
  button.disabled=true;
+
  button.textContent="PLEASE WAIT...";
+
+ $("loginMessage").textContent="Verifying account...";
 
  try{
 
   const code=$("schoolCode").value.trim();
+
   admission=$("admissionNumber").value.trim();
+
   const pin=$("studentPin").value.trim();
 
+
   if(!code||!admission||!pin){
-   throw new Error("Enter School Code, Admission Number and PIN.");
+
+   throw new Error(
+    "Enter School Code, Admission Number and PIN."
+   );
+
   }
 
-  // Verify school code
+
+  // VERIFY SCHOOL CODE
 
   const codeSnap=await getDoc(
+
    doc(db,"PublicSchoolCodes",code)
+
   );
 
+
   if(!codeSnap.exists()){
+
    throw new Error("Invalid School Code.");
+
   }
+
 
   const codeData=codeSnap.data();
 
+
   if(codeData.active!==true){
+
    throw new Error("School Code is inactive.");
+
   }
+
+
+  if(!codeData.schoolId){
+
+   throw new Error("School Code is not properly configured.");
+
+  }
+
 
   schoolId=codeData.schoolId;
 
-  // Verify school
+
+  // VERIFY SCHOOL
 
   const schoolSnap=await getDoc(
+
    doc(db,"Schools",schoolId)
+
   );
 
-  if(!schoolSnap.exists()||schoolSnap.data().status!=="active"){
+
+  if(
+   !schoolSnap.exists()||
+   schoolSnap.data().status!=="active"
+  ){
+
    throw new Error("School is not active.");
+
   }
+
 
   schoolName=schoolSnap.data().name||"School";
 
-  // Firebase Authentication
+
+  // FIREBASE AUTHENTICATION
 
   const email=await makeStudentEmail(
+
    schoolId,
    admission
+
   );
 
+
   const result=await signInWithEmailAndPassword(
-   auth,email,pin
+
+   auth,
+   email,
+   pin
+
   );
+
 
   studentUid=result.user.uid;
 
-  // Verify StudentAccess
+
+  // VERIFY STUDENT ACCESS
 
   const accessSnap=await getDoc(
+
    doc(db,"StudentAccess",studentUid)
+
   );
 
+
   if(!accessSnap.exists()){
+
    throw new Error("Student access record not found.");
+
   }
+
 
   const access=accessSnap.data();
 
+
   if(
+
    access.active!==true||
+
    access.authUid!==studentUid||
+
    access.schoolId!==schoolId||
-   access.admissionNumber!==admission
+
+   access.admissionNumber!==admission||
+
+   !access.voterId
+
   ){
+
    throw new Error("Student account verification failed.");
+
   }
+
 
   voterId=access.voterId;
 
-  // Verify voter record
+
+  // VERIFY VOTER RECORD
 
   const voterSnap=await getDoc(
+
    doc(db,"Voters",voterId)
+
   );
 
+
   if(!voterSnap.exists()){
+
    throw new Error("Student registration record not found.");
+
   }
+
 
   const voter=voterSnap.data();
 
+
   if(
+
    voter.authUid!==studentUid||
+
    voter.schoolId!==schoolId||
+
    voter.admissionNumber!==admission||
+
    voter.active!==true
+
   ){
+
    throw new Error("Student verification failed.");
+
   }
 
+
+  // SHOW DASHBOARD
+
   $("loginBox").classList.add("hidden");
+
   $("dashboard").classList.remove("hidden");
 
-  $("welcome").textContent="Welcome, "+(voter.name||"Student");
+
+  $("welcome").textContent=
+
+   "Welcome, "+(voter.name||"Student");
+
+
   $("schoolDisplay").textContent=
-   "School: "+schoolName+" | Admission: "+admission;
+
+   "School: "+schoolName+
+   " | Admission: "+admission;
+
+
+  $("loginMessage").textContent="";
+
 
   await loadElections();
 
- }catch(e){
 
-  console.error(e);
+ }catch(error){
+
+  console.error(error);
+
 
   try{
+
    await signOut(auth);
+
   }catch(ignore){}
 
-  showMessage("loginMessage",e.message);
+
+  studentUid="";
+  voterId="";
+
+
+  $("loginMessage").textContent=
+
+   error.message||"Login failed.";
+
 
  }finally{
 
   button.disabled=false;
+
   button.textContent="LOGIN";
 
  }
 
-};
+}
 
 
 // =====================================
@@ -385,34 +581,74 @@ window.studentLogin=async function(){
 
 async function loadElections(){
 
- const snap=await getDocs(query(
-  collection(db,"Elections"),
-  where("schoolId","==",schoolId),
-  where("status","==","open")
- ));
+ $("electionList").textContent="Loading elections...";
 
- elections=snap.docs.map(d=>({
-  id:d.id,...d.data()
- }));
+ $("votingArea").innerHTML="";
 
- if(elections.length===0){
+
+ try{
+
+  const snap=await getDocs(query(
+
+   collection(db,"Elections"),
+
+   where("schoolId","==",schoolId),
+
+   where("status","==","open")
+
+  ));
+
+
+  elections=snap.docs.map(d=>({
+
+   id:d.id,
+   ...d.data()
+
+  }));
+
+
+  if(elections.length===0){
+
+   $("electionList").innerHTML=
+
+    "<p>No open elections available.</p>";
+
+   return;
+
+  }
+
+
+  $("electionList").innerHTML=elections.map(e=>`
+
+   <div class="position">
+
+    <h4>${safe(e.title)}</h4>
+
+    <p>Election Date: ${safe(e.date||"Not specified")}</p>
+
+    <button
+     class="gold viewElectionButton"
+     data-election-id="${safe(e.id)}">
+
+     VIEW ELECTION
+
+    </button>
+
+   </div>
+
+  `).join("");
+
+
+ }catch(error){
+
+  console.error(error);
 
   $("electionList").innerHTML=
-   "<p>No open elections available.</p>";
 
-  $("votingArea").innerHTML="";
-  return;
+   "<p class='error'>Unable to load elections: "+
+   safe(error.message)+"</p>";
+
  }
-
- $("electionList").innerHTML=elections.map(e=>`
-  <div class="position">
-   <h4>${safe(e.title)}</h4>
-   <p>Election Date: ${safe(e.date||"")}</p>
-   <button class="gold" onclick="openElection('${e.id}')">
-    VIEW ELECTION
-   </button>
-  </div>
- `).join("");
 
 }
 
@@ -421,68 +657,90 @@ async function loadElections(){
 // OPEN ELECTION
 // =====================================
 
-window.openElection=async function(electionId){
+async function openElection(electionId){
+
+ $("votingArea").innerHTML=
+
+  "<div class='card'>Loading election...</div>";
+
 
  try{
 
   const election=elections.find(e=>e.id===electionId);
 
-  if(!election)throw new Error("Election not found.");
+
+  if(!election){
+
+   throw new Error("Election not found.");
+
+  }
+
 
   selectedElection=election;
 
+
+  // LOAD POSITIONS
+
   const posSnap=await getDocs(query(
+
    collection(db,"Positions"),
+
    where("schoolId","==",schoolId),
+
    where("electionId","==",electionId)
+
   ));
+
 
   positions=posSnap.docs.map(d=>({
-   id:d.id,...d.data()
+
+   id:d.id,
+   ...d.data()
+
   }));
+
+
+  // LOAD CANDIDATES
 
   const candSnap=await getDocs(query(
+
    collection(db,"Candidates"),
+
    where("schoolId","==",schoolId),
+
    where("electionId","==",electionId)
+
   ));
 
+
   candidates=candSnap.docs.map(d=>({
-   id:d.id,...d.data()
+
+   id:d.id,
+   ...d.data()
+
   }));
 
-  await checkSubmittedVotes();
+
+  // IMPORTANT:
+  // Students must not read Votes.
+  // Do not call getDoc() on Votes here.
+
+  submittedPositions=new Set();
+
 
   renderVotingArea();
 
- }catch(e){
 
-  alert(e.message);
+ }catch(error){
 
- }
-
-};
+  console.error(error);
 
 
-// =====================================
-// CHECK EXISTING VOTES
-// =====================================
+  $("votingArea").innerHTML=
 
-async function checkSubmittedVotes(){
-
- submittedPositions=new Set();
-
- for(const position of positions){
-
-  const voteId=studentUid+"_"+position.id;
-
-  const voteSnap=await getDoc(
-   doc(db,"Votes",voteId)
-  );
-
-  if(voteSnap.exists()){
-   submittedPositions.add(position.id);
-  }
+   "<div class='card error'>Unable to open election: "+
+   safe(error.message)+
+   "</div>";
 
  }
 
@@ -497,75 +755,131 @@ function renderVotingArea(){
 
  if(!selectedElection)return;
 
+
  let html=`
+
  <div class="card">
+
  <h3>${safe(selectedElection.title)}</h3>
+
  <p>Select one candidate for each position.</p>
+
  `;
+
+
+ if(positions.length===0){
+
+  html+=`
+
+   <div class="message">
+
+    No positions have been registered for this election.
+
+   </div>
+
+  `;
+
+ }
+
 
  for(const position of positions){
 
+
   const positionCandidates=candidates.filter(
+
    c=>c.positionId===position.id
+
   );
+
 
   const alreadyVoted=submittedPositions.has(position.id);
 
-  html+=`
-  <div class="position">
 
-  <h3>${safe(position.name)}</h3>
+  html+=`
+
+   <div class="position">
+
+    <h3>${safe(position.name)}</h3>
+
   `;
+
 
   if(positionCandidates.length===0){
 
    html+="<p>No candidates registered.</p>";
 
+  }else if(alreadyVoted){
+
+   html+=`
+
+    <p class="status">
+
+     Vote submitted successfully for this position.
+
+    </p>
+
+   `;
+
   }else{
 
-   if(alreadyVoted){
+
+   for(const candidate of positionCandidates){
 
     html+=`
-    <p class="status">
-    You have already voted for this position.
-    </p>`;
 
-   }else{
-
-    for(const candidate of positionCandidates){
-
-     html+=`
      <label class="candidate">
-     <input
-      type="radio"
-      name="position_${position.id}"
-      value="${candidate.id}">
-     <span>${safe(candidate.name)}</span>
+
+      <input
+
+       type="radio"
+
+       name="position_${safe(position.id)}"
+
+       value="${safe(candidate.id)}">
+
+      <span>${safe(candidate.name)}</span>
+
      </label>
-     `;
 
-    }
-
-    html+=`
-    <button class="green"
-     onclick="castVote('${position.id}')">
-     CAST VOTE
-    </button>
     `;
 
    }
 
+
+   html+=`
+
+    <button
+
+     class="green castVoteButton"
+
+     data-position-id="${safe(position.id)}">
+
+     CAST VOTE
+
+    </button>
+
+   `;
+
   }
+
 
   html+="</div>";
 
  }
 
+
  html+=`
- <p class="message">
- Results remain hidden until the election closes.
- </p>
- </div>`;
+
+  <p class="message">
+
+   Election results remain hidden until the election closes.
+
+  </p>
+
+ </div>
+
+ `;
+
 
  $("votingArea").innerHTML=html;
 
@@ -573,110 +887,278 @@ function renderVotingArea(){
 
 
 // =====================================
-// SUBMIT VOTE
+// CAST VOTE
 // =====================================
 
-window.castVote=async function(positionId){
+async function castVote(positionId,button){
 
  try{
 
-  if(!auth.currentUser||auth.currentUser.uid!==studentUid){
+  if(!auth.currentUser||
+     auth.currentUser.uid!==studentUid){
+
    throw new Error("Please login again.");
+
   }
+
 
   if(!selectedElection){
+
    throw new Error("Select an election first.");
+
   }
+
 
   if(submittedPositions.has(positionId)){
-   throw new Error("You have already voted for this position.");
+
+   throw new Error(
+    "You have already submitted a vote for this position."
+   );
+
   }
 
-  const position=positions.find(p=>p.id===positionId);
 
-  if(!position)throw new Error("Invalid position.");
+  const position=positions.find(
+
+   p=>p.id===positionId
+
+  );
+
+
+  if(!position){
+
+   throw new Error("Invalid position.");
+
+  }
+
+
+  // GET SELECTED CANDIDATE
 
   const selected=document.querySelector(
-   'input[name="position_'+positionId+'"]:checked'
+
+   'input[name="position_'+CSS.escape(positionId)+'"]:checked'
+
   );
+
 
   if(!selected){
+
    throw new Error("Select a candidate first.");
+
   }
+
 
   const candidate=candidates.find(
+
    c=>c.id===selected.value
+
   );
 
-  if(!candidate||
-     candidate.positionId!==positionId||
-     candidate.electionId!==selectedElection.id){
+
+  if(
+
+   !candidate||
+
+   candidate.positionId!==positionId||
+
+   candidate.electionId!==selectedElection.id||
+
+   candidate.schoolId!==schoolId
+
+  ){
+
    throw new Error("Invalid candidate selection.");
+
   }
 
-  // Check election status again
+
+  // CHECK ELECTION STATUS AGAIN
 
   const electionSnap=await getDoc(
+
    doc(db,"Elections",selectedElection.id)
+
   );
 
-  if(!electionSnap.exists()||
-     electionSnap.data().status!=="open"){
+
+  if(
+
+   !electionSnap.exists()||
+
+   electionSnap.data().status!=="open"
+
+  ){
+
    throw new Error("This election is no longer open.");
+
   }
 
-  // Deterministic vote ID prevents second vote
-  // for the same student and position.
+
+  // CHECK CURRENT AUTHENTICATED USER
+
+  if(!auth.currentUser||
+     auth.currentUser.uid!==studentUid){
+
+   throw new Error("Your login session has expired.");
+
+  }
+
+
+  // DETERMINISTIC VOTE DOCUMENT ID
+  // One document per student per position.
 
   const voteId=studentUid+"_"+positionId;
 
+
   const voteRef=doc(db,"Votes",voteId);
 
-  const existing=await getDoc(voteRef);
 
-  if(existing.exists()){
-   submittedPositions.add(positionId);
-   renderVotingArea();
-   throw new Error("You have already voted for this position.");
+  if(button){
+
+   button.disabled=true;
+
+   button.textContent="SUBMITTING...";
+
   }
 
+
+  // Do not read Votes.
+  // Firestore Rules must allow create only.
+  // Existing vote document cannot be overwritten.
+
   await setDoc(voteRef,{
-   schoolId,
+
+   schoolId:schoolId,
+
    electionId:selectedElection.id,
-   positionId,
+
+   positionId:positionId,
+
    candidateId:candidate.id,
-   studentUid,
-   voterId,
+
+   studentUid:studentUid,
+
+   voterId:voterId,
+
    createdAt:serverTimestamp()
+
   });
+
 
   submittedPositions.add(positionId);
 
+
   renderVotingArea();
+
 
   alert("Vote submitted successfully!");
 
- }catch(e){
 
-  console.error("Vote submission:",e);
-  alert(e.message);
+ }catch(error){
+
+  console.error("Vote submission:",error);
+
+
+  const message=
+
+   error.code==="permission-denied"
+
+   ? "Vote was not accepted. You may already have voted for this position, or the voting permissions need checking."
+
+   : error.message||"Vote submission failed.";
+
+
+  alert(message);
+
+
+  if(button){
+
+   button.disabled=false;
+
+   button.textContent="CAST VOTE";
+
+  }
 
  }
 
-};
+}
+
+
+// =====================================
+// EVENT LISTENERS
+// =====================================
+
+$("loginButton").addEventListener(
+
+ "click",
+
+ studentLogin
+
+);
+
+
+$("logoutButton").addEventListener(
+
+ "click",
+
+ studentLogout
+
+);
+
+
+$("electionList").addEventListener(
+
+ "click",
+
+ event=>{
+
+  const button=event.target.closest(".viewElectionButton");
+
+  if(!button)return;
+
+  openElection(button.dataset.electionId);
+
+ }
+
+);
+
+
+$("votingArea").addEventListener(
+
+ "click",
+
+ event=>{
+
+  const button=event.target.closest(".castVoteButton");
+
+  if(!button)return;
+
+  castVote(button.dataset.positionId,button);
+
+ }
+
+);
 
 
 // =====================================
 // LOGOUT
 // =====================================
 
-window.studentLogout=async function(){
+async function studentLogout(){
 
- await signOut(auth);
+ try{
 
- location.reload();
+  await signOut(auth);
 
-};
+  location.reload();
+
+ }catch(error){
+
+  alert(error.message);
+
+ }
+
+}
 
 </script>
 
