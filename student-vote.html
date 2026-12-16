@@ -3,108 +3,68 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Voting | BRAZAH</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Voting Portal | BRAZAH</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f4f8;
- color:#17243a;
-}
-header{
- background:#071b3a;
- color:white;
- text-align:center;
- padding:24px 12px;
- border-bottom:4px solid #d5a52b;
-}
-.logo{font-size:27px;color:#e5b83f;font-weight:bold}
-.container{max-width:600px;margin:30px auto;padding:15px}
-.card{
- background:white;
- padding:23px;
- border-radius:12px;
- box-shadow:0 4px 15px #00000012;
- margin-bottom:18px;
-}
-h2{text-align:center}
-label{display:block;font-weight:bold;margin:14px 0 7px}
-input{
- width:100%;
- padding:13px;
- border:1px solid #ccd3dd;
- border-radius:7px;
- font-size:16px;
-}
-button{
- width:100%;
- padding:14px;
- margin-top:18px;
- background:#d5a52b;
- color:#071b3a;
- border:0;
- border-radius:7px;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-button:disabled{opacity:.6}
-#message{text-align:center;margin-top:15px;font-weight:bold}
-.election{
- padding:15px;
- border:1px solid #ddd;
- border-radius:8px;
- margin-top:12px;
-}
-.status{color:green;font-weight:bold}
+body{margin:0;background:#f1f3f8;font-family:Arial,sans-serif;color:#172033}
+header{background:#101d3a;color:white;padding:22px;text-align:center}
+header h2{color:#e9bd55;margin:0 0 7px}
+.container{max-width:750px;margin:22px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd2dc;border-radius:7px;font-size:16px}
+button{padding:12px 18px;background:#d7a934;color:#101d3a;border:0;border-radius:7px;font-weight:bold;cursor:pointer;margin:5px 0}
+button.secondary{background:#14264a;color:white}
+.message{background:#f0f2f6;padding:10px;border-radius:6px}
 .hidden{display:none}
-footer{text-align:center;padding:20px;color:#657187}
+.item{border:1px solid #ddd;padding:13px;border-radius:8px;margin:10px 0}
+footer{text-align:center;padding:20px;color:#666}
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="logo">♛ BRAZAH</div>
- <h2>BRAZAH SCHOOL VOTING SYSTEM 2</h2>
- <p>Student Voting Portal</p>
+<h2>♛ BRAZAH SCHOOL VOTING SYSTEM 2</h2>
+<p>Student Voting Portal</p>
 </header>
 
 <div class="container">
 
- <div class="card" id="loginCard">
-  <h2>Student Verification</h2>
-  <p style="text-align:center">
-   Enter your school code and admission number.
-  </p>
+<div class="card" id="loginCard">
+<h3>Student Login</h3>
+<input id="schoolCode" placeholder="School Code">
+<input id="admission" placeholder="Admission Number">
+<input id="pin" type="password" inputmode="numeric" placeholder="Your PIN">
+<button onclick="studentLogin()">Login</button>
+<p id="loginMessage" class="message"></p>
+</div>
 
-  <form id="loginForm">
-   <label>School Code</label>
-   <input id="schoolCode" required placeholder="Enter school code">
+<div id="studentArea" class="hidden">
 
-   <label>Admission Number</label>
-   <input id="admissionNumber" required placeholder="Enter admission number">
+<div class="card">
+<h3 id="welcome"></h3>
+<p id="schoolName"></p>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
 
-   <button id="verifyBtn" type="submit">Verify Student</button>
-  </form>
+<div class="card">
+<h3>Open Elections</h3>
+<div id="electionList"></div>
+<p id="electionMessage" class="message"></p>
+</div>
 
-  <div id="message"></div>
- </div>
+<div class="card hidden" id="ballotArea">
+<h3 id="ballotTitle">Election Ballot</h3>
+<div id="ballotList"></div>
+<button class="secondary" onclick="backToElections()">Back to Elections</button>
+</div>
 
- <div class="card hidden" id="electionCard">
-  <h2>Available Elections</h2>
-  <p id="schoolName"></p>
-  <div id="electionList"></div>
- </div>
-
+</div>
 </div>
 
 <footer>
- <strong>BRAZAH BRANDING</strong><br>
- Be Bold. Be You.
+<strong>BRAZAH BRANDING</strong><br>
+Be Bold. Be You.
 </footer>
 
 <script type="module">
@@ -113,15 +73,13 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
- getFirestore,
- doc,
- getDoc,
- collection,
- query,
- where,
- getDocs
-}
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+ getAuth,signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+ getFirestore,doc,getDoc,collection,query,
+ where,getDocs
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyAoXaFwTMuaWLDFQU6vGbsa8-6kyhszcho",
@@ -133,71 +91,210 @@ const firebaseConfig={
 };
 
 const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
 const db=getFirestore(app);
+
+let currentSchoolId="";
+let currentStudent=null;
+let currentElection=null;
+let electionData=[];
 
 const $=id=>document.getElementById(id);
 
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
 
- const code=$("schoolCode").value.trim();
- const admission=$("admissionNumber").value.trim();
+function showMessage(id,text){
+ $(id).textContent=text;
+}
 
- $("verifyBtn").disabled=true;
- $("message").style.color="#17243a";
- $("message").textContent="Checking school code...";
+async function makeStudentEmail(schoolId,admission){
+ const value=schoolId+"_"+admission;
+ const hash=await crypto.subtle.digest(
+  "SHA-256",new TextEncoder().encode(value)
+ );
+ const hex=Array.from(new Uint8Array(hash))
+  .map(b=>b.toString(16).padStart(2,"0")).join("");
+ return "s-"+hex+"@students.brazah.invalid";
+}
 
+window.studentLogin=async function(){
  try{
+  const code=$("schoolCode").value.trim();
+  const admission=$("admission").value.trim();
+  const pin=$("pin").value.trim();
 
-  // Step 1: Check public school code
-  const codeSnap=await getDoc(
-   doc(db,"PublicSchoolCodes",code)
-  );
+  if(!code||!admission||!pin)
+   throw new Error("Fill in all login fields.");
 
-  if(!codeSnap.exists()){
-   throw new Error("School code not found.");
-  }
+  showMessage("loginMessage","Checking account...");
+
+  const codeSnap=await getDoc(doc(db,"PublicSchoolCodes",code));
+
+  if(!codeSnap.exists()||codeSnap.data().active!==true)
+   throw new Error("Invalid or inactive school code.");
 
   const codeData=codeSnap.data();
+  currentSchoolId=codeData.schoolId;
 
-  if(codeData.active!==true){
-   throw new Error("This school code is inactive.");
+  if(!currentSchoolId)
+   throw new Error("School information is incomplete.");
+
+  const email=await makeStudentEmail(currentSchoolId,admission);
+
+  const result=await signInWithEmailAndPassword(auth,email,pin);
+
+  const uid=result.user.uid;
+  const profileSnap=await getDoc(doc(db,"Users",uid));
+
+  if(!profileSnap.exists())
+   throw new Error("Student profile not found. Contact School Admin.");
+
+  const profile=profileSnap.data();
+
+  if(profile.role!=="student"||
+     profile.active!==true||
+     profile.schoolId!==currentSchoolId){
+   await signOut(auth);
+   throw new Error("Student account is inactive or belongs to another school.");
   }
 
-  const schoolId=codeData.schoolId;
+  const schoolSnap=await getDoc(doc(db,"Schools",currentSchoolId));
 
-  if(!schoolId){
-   throw new Error("School setup is incomplete.");
+  if(!schoolSnap.exists()||schoolSnap.data().status!=="active"){
+   await signOut(auth);
+   throw new Error("School is not active.");
   }
 
-  // Step 2: Verify admission number format
-  if(!admission){
-   throw new Error("Enter admission number.");
+  const voterId=profile.voterId;
+  if(!voterId){
+   await signOut(auth);
+   throw new Error("Student registration is incomplete.");
   }
 
-  // Step 3: Do not expose private Voters or Schools records.
-  // A trusted verification service is required to confirm
-  // that this admission number belongs to an eligible student.
+  const voterSnap=await getDoc(doc(db,"Voters",voterId));
 
-  $("message").style.color="#9a6700";
-  $("message").textContent=
-   "School code accepted. Student verification service is not yet connected. Please contact your school administrator.";
+  if(!voterSnap.exists()||
+     voterSnap.data().authUid!==uid||
+     voterSnap.data().active!==true){
+   await signOut(auth);
+   throw new Error("Student voter record is inactive or unavailable.");
+  }
 
-  // Do not display elections as if student verification succeeded.
-  $("loginCard").classList.remove("hidden");
-  $("electionCard").classList.add("hidden");
+  currentStudent={
+   uid,
+   name:profile.name||voterSnap.data().name,
+   admissionNumber:admission
+  };
 
- }catch(error){
+  $("loginCard").classList.add("hidden");
+  $("studentArea").classList.remove("hidden");
+  $("welcome").textContent="Welcome, "+currentStudent.name;
+  $("schoolName").textContent=codeData.schoolName||"Your School";
 
-  $("message").style.color="red";
-  $("message").textContent=error.message ||
-   "Verification failed.";
+  await loadElections();
 
- }finally{
-  $("verifyBtn").disabled=false;
+ }catch(e){
+  console.error(e);
+  showMessage("loginMessage",e.message);
  }
+};
 
-});
+async function loadElections(){
+ try{
+  const q=query(
+   collection(db,"Elections"),
+   where("schoolId","==",currentSchoolId),
+   where("status","==","open")
+  );
+
+  const snap=await getDocs(q);
+  electionData=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  if(!electionData.length){
+   $("electionList").innerHTML="";
+   showMessage("electionMessage","No open elections at the moment.");
+   return;
+  }
+
+  $("electionList").innerHTML=electionData.map(e=>`
+   <div class="item">
+    <h3>${safe(e.title)}</h3>
+    <p>Date: ${safe(e.date)}</p>
+    <button onclick="viewBallot('${e.id}')">View Candidates</button>
+   </div>
+  `).join("");
+
+  showMessage("electionMessage","Select an election to view its candidates.");
+
+ }catch(e){
+  showMessage("electionMessage","Could not load elections: "+e.message);
+ }
+}
+
+window.viewBallot=async function(electionId){
+ try{
+  const election=electionData.find(e=>e.id===electionId);
+  if(!election)throw new Error("Election not found.");
+
+  currentElection=election;
+
+  const pQuery=query(
+   collection(db,"Positions"),
+   where("schoolId","==",currentSchoolId),
+   where("electionId","==",electionId)
+  );
+
+  const cQuery=query(
+   collection(db,"Candidates"),
+   where("schoolId","==",currentSchoolId),
+   where("electionId","==",electionId)
+  );
+
+  const [pSnap,cSnap]=await Promise.all([
+   getDocs(pQuery),getDocs(cQuery)
+  ]);
+
+  const positions=pSnap.docs.map(d=>({id:d.id,...d.data()}));
+  const candidates=cSnap.docs.map(d=>({id:d.id,...d.data()}));
+
+  $("ballotTitle").textContent=election.title+" - Candidates";
+
+  if(!positions.length){
+   $("ballotList").innerHTML="<p>No positions have been added.</p>";
+  }else{
+   $("ballotList").innerHTML=positions.map(p=>{
+    const list=candidates.filter(c=>c.positionId===p.id);
+    return `
+     <div class="item">
+      <h3>${safe(p.name)}</h3>
+      ${list.length?list.map(c=>`
+       <p>• ${safe(c.name)}</p>
+      `).join(""):"<p>No candidates registered.</p>"}
+     </div>`;
+   }).join("");
+  }
+
+  $("ballotArea").classList.remove("hidden");
+
+ }catch(e){
+  alert("Unable to load candidates: "+e.message);
+ }
+};
+
+window.backToElections=function(){
+ $("ballotArea").classList.add("hidden");
+ currentElection=null;
+};
+
+window.logout=async function(){
+ await signOut(auth);
+ location.reload();
+};
 
 </script>
 </body>
